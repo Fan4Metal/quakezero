@@ -247,6 +247,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_HUD, "Animated Medals", "ch_animaterewardicons", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_ch_animaterewardicons, 3, "How a medal animates when you earn one: still, played once, or looped.", 1},
     {ST_TAB_HUD, "Typing Balloon Animation", "cg_animatechatballoon", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Animate the balloon over players who are typing.", 1},
     {ST_TAB_HUD, "Zoom Animation Time", "cg_zoomanimationtime", ST_RANGE, 0.0f, 500.0f, 10.0f, NULL, 0, "How long the zoom takes to go in or out, in milliseconds. 0 is instant.", 1},
+    {ST_TAB_HUD, "Score Gaps", "ch_placegaps", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "In Free For All and Duel, show at the top of the screen how many points you are behind the leader and the player just above you, or how far ahead you are when you lead.", 1},
     {ST_TAB_HUD, "Local Time", "ch_drawlocaltime", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_ch_drawlocaltime, 3, "Display the clock of your computer.", 1},
     {ST_TAB_HUD, "Demo Recording Name", "ch_recordmessage", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Display the name of the demo while it is being recorded.", 1},
     {ST_TAB_CROSSHAIR, "Crosshair", NULL, ST_HEADING, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, -1, 0},

@@ -639,6 +639,9 @@ typedef struct {
     int loadingStage;
 
     int scoresRequestTime;
+    qboolean placeScoresDirty;
+    int placeTypingHoldTime;
+    int placeWarmup;
     int numScores;
     int selectedScore;
     int teamScores[2];
@@ -1820,6 +1823,7 @@ extern vmCvar_t cg_brightWeaponsOutlineColor;
 extern vmCvar_t cg_brightWeaponsOutlineEdge;
 extern vmCvar_t ch_chatLines;
 extern vmCvar_t ch_drawLocalTime;
+extern vmCvar_t ch_placeGaps;
 extern vmCvar_t ch_drawSpectators;
 extern vmCvar_t ch_drawTargetStatus;
 extern vmCvar_t cg_autoAction;
@@ -2062,6 +2066,8 @@ void CG_SetEndScoreboardMenu(void);
 void CG_CheckEvents(centity_t* cent);
 qboolean CG_EventIsStale(void);
 const char* CG_PlaceString(int rank);
+void CG_PlaceGapsObituary(int target, int attacker);
+void CG_DrawPlaceGaps(void);
 void CG_EntityEvent(centity_t* cent, vec3_t position);
 void CG_PainEvent(centity_t* cent, int health);
 void CG_SpecItemTimerEvent(entityState_t* es);

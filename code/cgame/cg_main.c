@@ -380,6 +380,7 @@ vmCvar_t cg_brightWeaponsOutlineColor;
 vmCvar_t cg_brightWeaponsOutlineEdge;
 vmCvar_t ch_chatLines;
 vmCvar_t ch_drawLocalTime;
+vmCvar_t ch_placeGaps;
 vmCvar_t ch_drawSpectators;
 vmCvar_t ch_drawTargetStatus;
 vmCvar_t ch_autoStats;
@@ -833,6 +834,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_brightWeaponsOutlineEdge, "cg_brightWeaponsOutlineEdge", "0", CVAR_USERSAVE | CVAR_ARCHIVE, "0", "1"},
     {&ch_chatLines, "ch_chatLines", "3", CVAR_ARCHIVE},
     {&ch_drawLocalTime, "ch_drawLocalTime", "0", CVAR_ARCHIVE},
+    {&ch_placeGaps, "ch_placeGaps", "0", CVAR_ARCHIVE, "0", "1"},
     {&ch_drawSpectators, "ch_drawSpectators", "1", CVAR_ARCHIVE | CVAR_USERINFO},
     {&cg_splitClient, "cg_splitClient", "", CVAR_USERINFO | CVAR_TEMP},
     {&ch_drawTargetStatus, "ch_drawTargetStatus", "1", CVAR_ARCHIVE},

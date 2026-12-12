@@ -617,6 +617,262 @@ static void CG_DrawPlaceTeamLine(rectDef_t* rect, float scale, vec4_t color, int
                 textStyle);
 }
 
+#define PLACE_GAPS_REFRESH_MSEC 3000
+#define PLACE_GAPS_TYPING_HOLD_MSEC 1500
+#define PLACE_GAPS_Y 58.0f
+#define PLACE_GAPS_SCALE 0.3f
+
+typedef enum {
+    PG_NONE,
+    PG_LEADING,
+    PG_TIED_FIRST,
+    PG_BEHIND
+} placeGapsKind_t;
+
+typedef struct {
+    placeGapsKind_t kind;
+    int leaderGap;
+    int rivalGap;
+    int rivalPlace;
+} placeGaps_t;
+
+static const vec3_t placeGapAheadRGB = {0.45f, 1.0f, 0.45f};
+static const vec3_t placeGapBehindRGB = {1.0f, 0.5f, 0.45f};
+static const vec3_t placeGapTiedRGB = {1.0f, 0.9f, 0.4f};
+
+void CG_PlaceGapsObituary(int target, int attacker) {
+    clientInfo_t* ci;
+
+    if (!CG_PlaceIsIndividual() || cgs.gametype == GT_RACE) {
+        return;
+    }
+    cg.placeScoresDirty = qtrue;
+
+    if (cgs.gametype != GT_FFA || target < 0 || target >= MAX_CLIENTS) {
+        return;
+    }
+    if (attacker >= 0 && attacker < MAX_CLIENTS && attacker != target) {
+        ci = &cgs.clientinfo[attacker];
+        ci->score++;
+    } else {
+        ci = &cgs.clientinfo[target];
+        ci->score--;
+    }
+}
+
+static const char* CG_PlainOrdinal(int place) {
+    int tens = place % 100;
+
+    if (tens >= 11 && tens <= 13) {
+        return va("%ith", place);
+    }
+    switch (place % 10) {
+        case 1:
+            return va("%ist", place);
+        case 2:
+            return va("%ind", place);
+        case 3:
+            return va("%ird", place);
+        default:
+            return va("%ith", place);
+    }
+}
+
+static int CG_PlaceGapsKnownScore(int clientNum, int secondScore) {
+    const char* name = Info_ValueForKey(CG_ConfigString(CS_PLAYERS + clientNum), "n");
+    int score = cgs.clientinfo[clientNum].score;
+
+    if (name[0] && !strcmp(name, cgs.firstPlaceName)) {
+        return cgs.scores1;
+    }
+    if (name[0] && !strcmp(name, cgs.secondPlaceName)) {
+        return secondScore;
+    }
+    return score > secondScore ? secondScore : score;
+}
+
+static qboolean CG_ComputePlaceGaps(placeGaps_t* g) {
+    playerState_t* ps = &cg.snap->ps;
+    int me, rank, i, s, best, above;
+    int second;
+
+    g->kind = PG_NONE;
+
+    if (ps->persistant[PERS_TEAM] == TEAM_SPECTATOR || cgs.scores1 == SCORE_NOT_PRESENT) {
+        return qfalse;
+    }
+
+    me = ps->persistant[PERS_SCORE];
+    rank = ps->persistant[PERS_RANK] & ~RANK_TIED_FLAG;
+    second = cgs.scores2;
+
+    if (rank == 0) {
+        if (ps->persistant[PERS_RANK] & RANK_TIED_FLAG) {
+            g->kind = PG_TIED_FIRST;
+            return qtrue;
+        }
+        if (second == SCORE_NOT_PRESENT) {
+            return qfalse;
+        }
+        g->kind = PG_LEADING;
+        g->leaderGap = me - second;
+        return qtrue;
+    }
+
+    g->kind = PG_BEHIND;
+    g->leaderGap = me - cgs.scores1;
+    g->rivalPlace = 0;
+    if (rank == 1 || second == SCORE_NOT_PRESENT || cg.numScores <= 0) {
+        return qtrue;
+    }
+
+    best = cgs.scores1;
+    for (i = 0; i < cgs.maxclients && i < MAX_CLIENTS; i++) {
+        if (i == ps->clientNum || !cgs.clientinfo[i].infoValid || cgs.clientinfo[i].team == TEAM_SPECTATOR) {
+            continue;
+        }
+        s = CG_PlaceGapsKnownScore(i, second);
+        if (s > me && s < best) {
+            best = s;
+        }
+    }
+    if (best >= cgs.scores1) {
+        return qtrue;
+    }
+
+    above = 0;
+    for (i = 0; i < cgs.maxclients && i < MAX_CLIENTS; i++) {
+        if (i == ps->clientNum || !cgs.clientinfo[i].infoValid || cgs.clientinfo[i].team == TEAM_SPECTATOR) {
+            continue;
+        }
+        if (CG_PlaceGapsKnownScore(i, second) > best) {
+            above++;
+        }
+    }
+    g->rivalGap = me - best;
+    g->rivalPlace = above + 1;
+    if (g->rivalPlace < 2) {
+        g->rivalPlace = 2;
+    } else if (g->rivalPlace > rank) {
+        g->rivalPlace = rank;
+    }
+    return qtrue;
+}
+
+static void CG_PlaceGapsRefresh(void) {
+    int rank;
+
+    if (cg.demoPlayback || !CG_PlaceIsIndividual() || cgs.gametype == GT_RACE) {
+        return;
+    }
+    if (trap_Key_GetCatcher() & (KEYCATCH_CONSOLE | KEYCATCH_UI | KEYCATCH_MESSAGE)) {
+        cg.placeTypingHoldTime = cg.time + PLACE_GAPS_TYPING_HOLD_MSEC;
+        return;
+    }
+    if (cg.time < cg.placeTypingHoldTime) {
+        return;
+    }
+    if (cg.warmup != cg.placeWarmup) {
+        cg.placeWarmup = cg.warmup;
+        cg.placeScoresDirty = qtrue;
+    }
+
+    rank = cg.snap->ps.persistant[PERS_RANK] & ~RANK_TIED_FLAG;
+    if (rank < 2 || cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
+        return;
+    }
+    if (!cg.placeScoresDirty && cg.numScores > 0) {
+        return;
+    }
+    if (cg.time >= cg.scoresRequestTime && cg.time - cg.scoresRequestTime < PLACE_GAPS_REFRESH_MSEC) {
+        return;
+    }
+    cg.scoresRequestTime = cg.time;
+    cg.placeScoresDirty = qfalse;
+    trap_SendClientCommand("score");
+}
+
+typedef struct {
+    char text[16];
+    const float* rgb;
+    float alpha;
+} placeGapPart_t;
+
+static int CG_AddPlaceGapPart(placeGapPart_t* parts, int n, const char* text, const float* rgb, float alpha) {
+    Q_strncpyz(parts[n].text, text, sizeof(parts[n].text));
+    parts[n].rgb = rgb;
+    parts[n].alpha = alpha;
+    return n + 1;
+}
+
+static const float* CG_PlaceGapRGB(int gap) {
+    if (gap > 0) {
+        return placeGapAheadRGB;
+    }
+    if (gap < 0) {
+        return placeGapBehindRGB;
+    }
+    return placeGapTiedRGB;
+}
+
+void CG_DrawPlaceGaps(void) {
+    placeGapPart_t parts[5];
+    placeGaps_t g;
+    vec4_t c;
+    float x, w;
+    int i, n = 0, saved;
+
+    if (!ch_placeGaps.integer || !cg.snap || cg.warmup || cg.showScores || cg.scoreBoardShowing ||
+        !CG_PlaceIsIndividual() || cgs.gametype == GT_RACE) {
+        return;
+    }
+
+    CG_PlaceGapsRefresh();
+    if (!CG_ComputePlaceGaps(&g)) {
+        return;
+    }
+
+    switch (g.kind) {
+        case PG_LEADING:
+            n = CG_AddPlaceGapPart(parts, n, "lead ", NULL, 0.7f);
+            n = CG_AddPlaceGapPart(parts, n, va("+%i", g.leaderGap), CG_PlaceGapRGB(g.leaderGap), 1.0f);
+            break;
+        case PG_TIED_FIRST:
+            n = CG_AddPlaceGapPart(parts, n, "tied for 1st", placeGapTiedRGB, 1.0f);
+            break;
+        case PG_BEHIND:
+            n = CG_AddPlaceGapPart(parts, n, "1st ", NULL, 0.7f);
+            n = CG_AddPlaceGapPart(parts, n, va("%i", g.leaderGap), CG_PlaceGapRGB(g.leaderGap), 1.0f);
+            if (g.rivalPlace) {
+                n = CG_AddPlaceGapPart(parts, n, va("     %s ", CG_PlainOrdinal(g.rivalPlace)), NULL, 0.7f);
+                n = CG_AddPlaceGapPart(parts, n, va("%i", g.rivalGap), CG_PlaceGapRGB(g.rivalGap), 1.0f);
+            }
+            break;
+        default:
+            return;
+    }
+
+    w = 0.0f;
+    for (i = 0; i < n; i++) {
+        w += (float)CG_DrawTextWidth(parts[i].text, PLACE_GAPS_SCALE, 0, 0);
+    }
+
+    saved = cg_currentWidescreen;
+    CG_SetWidescreen(WIDESCREEN_CENTER);
+    x = (SCREEN_WIDTH - w) * 0.5f;
+    for (i = 0; i < n; i++) {
+        if (parts[i].rgb) {
+            VectorCopy(parts[i].rgb, c);
+        } else {
+            VectorCopy(colorWhite, c);
+        }
+        c[3] = parts[i].alpha;
+        CG_DrawText(x, PLACE_GAPS_Y, 0, PLACE_GAPS_SCALE, c, parts[i].text, 0, 0, ITEM_TEXTSTYLE_SHADOWED);
+        x += (float)CG_DrawTextWidth(parts[i].text, PLACE_GAPS_SCALE, 0, 0);
+    }
+    CG_SetWidescreen(saved);
+}
+
 static void CG_DrawFirstPlaceScore(rectDef_t* rect, float scale, vec4_t color, int textStyle) {
     char scoreText[15];
     char teamName[64];

@@ -1104,6 +1104,8 @@ static const cvarHelp_t cvarHelp[] = {
                          HV("1") "24 hours\n"
                          HV("2") "12 hours, with am and pm"},
     {"ch_recordMessage", "while a demo is being recorded, its name on the screen"},
+    {"ch_placeGaps", "in free for all and duel, a line at the top center of the screen: how many points you are behind "
+                     "the leader and the player just above you, or ahead of the second when you lead"},
     {"cg_lightningOpacity", "opacity of your own LG, from 0 (hidden) to 1 (fully visible)"},
     {"cg_enemyLightningOpacity", "opacity of your enemies' LG, from 0.1 (faint) to 1 (fully visible)"},
     {"cg_demoSkipPauses", "in a demo, jumps over the timeouts and pauses of the match"},

@@ -239,6 +239,8 @@ static void CG_Obituary(entityState_t* ent) {
         cg.killerName[0] = 0;
     }
 
+    CG_PlaceGapsObituary(target, attacker);
+
     if (cg_drawDeadFriendTime.value != 0.0f && cgs.gametype >= GT_TEAM &&
         cg.snap->ps.persistant[PERS_TEAM] == cgs.clientinfo[target].team && target != cg.clientNum &&
         cgs.gametype != GT_RR && cgs.gametype != GT_FREEZE) {

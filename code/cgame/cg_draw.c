@@ -4404,6 +4404,9 @@ static void CG_Draw2D(stereoFrame_t stereoFrame) {
 	if (!cg.scoreBoardShowing) {
 		CG_DrawAccuracyPanel();
 	}
+	if (!cg.showJoinMenu && !CG_SplitActive()) {
+		CG_DrawPlaceGaps();
+	}
 	if (!cg.scoreBoardShowing && !cg_paused.integer && !cg.showJoinMenu) {
 		CG_SetWidescreen(WIDESCREEN_CENTER);
 		CG_DrawCenterString();
