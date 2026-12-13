@@ -2921,7 +2921,9 @@ static void CG_DrawVote(void) {
 
 	if (cgs.voteModified) {
 		cgs.voteModified = qfalse;
-		trap_S_StartLocalSound(cgs.media.talkSound, CHAN_LOCAL_SOUND);
+		if (cg_voteBeep.integer) {
+			trap_S_StartLocalSound(cgs.media.talkSound, CHAN_LOCAL_SOUND);
+		}
 	}
 
 	sec = (cgs.voteTime - cg.time + VOTE_TIME) / 1000;
