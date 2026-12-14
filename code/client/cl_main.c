@@ -779,6 +779,8 @@ static int		demoStretchAt[MAX_DEMO_STRETCHES];
 static int		demoStretches;
 static int		demoStretch;
 static int		demoLastSnap = -1;
+#define DEMO_SEEK_STEP 1000
+
 static int		demoSeekTarget = -1;
 static int		demoSeekStretch;
 static qboolean	demoSeekRestart;
@@ -1301,13 +1303,22 @@ void CL_DemoSeekApply(void) {
 		}
 	}
 	if (demoSeekTarget >= 0) {
+		qboolean last = qfalse;
+
 		if (demoStretch < demoSeekStretch && demoStretch < demoStretches) {
 			target = demoStretchStart[demoStretch] + demoStretchLength[demoStretch] + 1000;
 		} else {
 			target = demoStretch == demoSeekStretch ? demoSeekTarget : cl.serverTime;
-			demoSeekTarget = -1;
+			last = qtrue;
 		}
 		ahead = target - cl.serverTime;
+		if (ahead > DEMO_SEEK_STEP) {
+			ahead = DEMO_SEEK_STEP;
+			last = qfalse;
+		}
+		if (last) {
+			demoSeekTarget = -1;
+		}
 		if (ahead > 0) {
 			cl.serverTimeDelta += ahead;
 			cl.serverTime += ahead;
