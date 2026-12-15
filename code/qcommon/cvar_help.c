@@ -1114,6 +1114,7 @@ static const cvarHelp_t cvarHelp[] = {
                          HV("2") "12 hours, with am and pm"},
     {"ch_recordMessage", "while a demo is being recorded, its name on the screen"},
     {"cg_lightningOpacity", "opacity of your own LG, from 0 (hidden) to 1 (fully visible)"},
+    {"cg_lightningColor", "color of your own LG beam as 0xRRGGBBAA, like cg_enemyUpperColor; 0 keeps the beam's own colors"},
     {"cg_demoSkipPauses", "in a demo, jumps over the timeouts and pauses of the match"},
     {"ch_drawSpectators", "how many players are watching you, next to the fps counter; the server has to send it"},
     {"ch_autoStats", "when a match ends, writes the console, with the scores in it, to a file "

@@ -948,6 +948,7 @@ typedef struct {
 
     qhandle_t lightningShader[NUM_LIGHTNING_SHADERS];
     qhandle_t lightningFadedShader[NUM_LIGHTNING_SHADERS];
+    qhandle_t lightningTintedShader[NUM_LIGHTNING_SHADERS];
 
     qhandle_t grapplingChainShader;
 
@@ -1837,6 +1838,7 @@ extern vmCvar_t cg_ambient;
 extern vmCvar_t ch_gameEvents;
 extern vmCvar_t ch_recordMessage;
 extern vmCvar_t cg_lightningOpacity;
+extern vmCvar_t cg_lightningColor;
 extern vmCvar_t cg_demoSkipPauses;
 extern vmCvar_t cg_demoRecording;
 extern vmCvar_t cg_demoName;
