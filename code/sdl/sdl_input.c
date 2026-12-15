@@ -1348,6 +1348,10 @@ static void IN_HookWindow(qboolean hook) {
                                                               SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL)
                                : NULL;
 
+        if (in_hwnd && in_hwnd != hwnd) {
+            in_hwnd = NULL;
+            in_sdlWndProc = NULL;
+        }
         if (hwnd && !in_hwnd) {
             in_sdlWndProc = (WNDPROC)SetWindowLongPtrW(hwnd, GWLP_WNDPROC, (LONG_PTR)IN_SizingWndProc);
             if (in_sdlWndProc) {
@@ -1357,9 +1361,9 @@ static void IN_HookWindow(qboolean hook) {
     } else if (in_hwnd) {
         if ((WNDPROC)GetWindowLongPtrW(in_hwnd, GWLP_WNDPROC) == IN_SizingWndProc) {
             SetWindowLongPtrW(in_hwnd, GWLP_WNDPROC, (LONG_PTR)in_sdlWndProc);
+            in_hwnd = NULL;
+            in_sdlWndProc = NULL;
         }
-        in_hwnd = NULL;
-        in_sdlWndProc = NULL;
     }
 }
 

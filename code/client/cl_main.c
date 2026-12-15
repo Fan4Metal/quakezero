@@ -2007,6 +2007,12 @@ void CL_ResolutionChanged(void) {
     }
 }
 
+static qboolean cl_keepWindow;
+
+static qboolean CL_KeepWindow(void) {
+    return cl_keepWindow;
+}
+
 void CL_Vid_Restart_f(void) {
     if (Cmd_Argc() > 1 && !Q_stricmp(Cmd_Argv(1), "fast") && cls.rendererStarted &&
         !Cvar_VariableIntegerValue("r_noFastRestart") && re.ApplyVideoMode &&
@@ -2034,6 +2040,7 @@ void CL_Vid_Restart_f(void) {
 
         CL_ShutdownUI();
         CL_ShutdownCGame();
+        cl_keepWindow = qtrue;
         CL_ShutdownRef();
         CL_ResetPureClientAtServer();
         FS_ClearPakReferences(FS_UI_REF | FS_CGAME_REF);
@@ -2048,6 +2055,7 @@ void CL_Vid_Restart_f(void) {
         CL_InitRef();
 
         CL_StartHunkUsers(qfalse);
+        cl_keepWindow = qfalse;
 
         if (clc.state > CA_CONNECTED && clc.state != CA_CINEMATIC) {
             cls.cgameStarted = qtrue;
@@ -3555,6 +3563,7 @@ void CL_InitRef(void) {
     ri.Sys_GLimpSafeInit = Sys_GLimpSafeInit;
     ri.Sys_GLimpInit = Sys_GLimpInit;
     ri.Sys_LowPhysicalMemory = Sys_LowPhysicalMemory;
+    ri.KeepWindow = CL_KeepWindow;
 
     ret = GetRefAPI(REF_API_VERSION, &ri);
 
