@@ -2562,6 +2562,12 @@ static void CG_DrawCrosshairNames(void) {
 	float size, y;
 	char text[16];
 
+	if (cg.lastOwnFiringTime > cg.time) {
+		cg.lastOwnFiringTime = 0;
+	}
+	if (cg.predictedPlayerState.eFlags & EF_FIRING) {
+		cg.lastOwnFiringTime = cg.time;
+	}
 	if (!CG_CrosshairShown()) {
 		return;
 	}
@@ -2594,6 +2600,9 @@ static void CG_DrawCrosshairNames(void) {
 		opacity = cg_teammateCrosshairNamesOpacity.value;
 	} else {
 		if (!cg_enemyCrosshairNames.integer) {
+			return;
+		}
+		if (cg_enemyCrosshairNames.integer == 2 && cg.time - cg.lastOwnFiringTime < 500) {
 			return;
 		}
 		opacity = cg_enemyCrosshairNamesOpacity.value;

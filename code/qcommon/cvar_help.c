@@ -180,7 +180,7 @@ static const cvarHelp_t cvarHelp[] = {
                             HV("3") "Movement and firing"},
     {"cg_crosshairDynamicSize", "how far the crosshair opens up, see " HC("cg_crosshairDynamic")},
     {"cg_crosshairPreset", "loads a ready made custom crosshair, from the Crosshair settings tab"},
-    {"cg_enemyCrosshairNames", "shows an enemy's name under the crosshair"},
+    {"cg_enemyCrosshairNames", "shows an enemy's name under the crosshair; 2 hides it while you fire and for half a second after"},
     {"cg_enemyCrosshairNamesOpacity", "opacity of an enemy's name under the crosshair"},
     {"cg_teammateCrosshairNames", "shows a teammate's name under the crosshair, when " HC("cg_teammateNames") " is 0"},
     {"cg_teammateCrosshairNamesOpacity", "opacity of a teammate's name under the crosshair"},

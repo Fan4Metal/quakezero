@@ -723,6 +723,7 @@ typedef struct {
     int warmupTurn;
     int warmupState;
     int lastAutoFireTime;
+    int lastOwnFiringTime;
 
     int itemPickup;
     int itemPickupLast;
