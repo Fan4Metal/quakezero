@@ -2582,6 +2582,81 @@ static void Com_FrameTimes_f(void) {
     Com_Printf("frametimes: measuring %i frames...\n", wanted);
 }
 
+#define COM_LOWS_FRAMES 8192
+#define COM_LOWS_BUCKETS 10000
+#define COM_LOWS_BUCKET_US 10
+
+static struct {
+    cvar_t* drawFPS;
+    cvar_t* report;
+    int64_t last;
+    int64_t published;
+    int count;
+    int next;
+    unsigned short ring[COM_LOWS_FRAMES];
+    int buckets[COM_LOWS_BUCKETS];
+} com_lows;
+
+static int Com_LowsFps(int wanted) {
+    int i, seen = 0;
+
+    for (i = COM_LOWS_BUCKETS - 1; i >= 0; i--) {
+        seen += com_lows.buckets[i];
+        if (seen >= wanted) {
+            return (int)(1000000 / ((i > 0 ? i : 1) * COM_LOWS_BUCKET_US));
+        }
+    }
+    return 0;
+}
+
+static void Com_LowsReset(void) {
+    if (com_lows.count) {
+        Com_Memset(com_lows.buckets, 0, sizeof(com_lows.buckets));
+        com_lows.count = 0;
+        com_lows.next = 0;
+        Cvar_Set("com_lowsReport", "");
+    }
+    com_lows.last = 0;
+}
+
+static void Com_LowsSample(void) {
+    int64_t now;
+    int bucket;
+
+    if (!com_lows.drawFPS) {
+        com_lows.drawFPS = Cvar_Get("cg_drawFPS", "0", 0);
+        com_lows.report = Cvar_Get("com_lowsReport", "", CVAR_ROM);
+    }
+    if (com_lows.drawFPS->integer < 2 || !CL_InPlay()) {
+        Com_LowsReset();
+        return;
+    }
+    now = Sys_Microseconds();
+    if (!com_lows.last) {
+        com_lows.last = now;
+        return;
+    }
+    bucket = (int)((now - com_lows.last) / COM_LOWS_BUCKET_US);
+    com_lows.last = now;
+    if (bucket >= COM_LOWS_BUCKETS) {
+        bucket = COM_LOWS_BUCKETS - 1;
+    }
+    if (com_lows.count == COM_LOWS_FRAMES) {
+        com_lows.buckets[com_lows.ring[com_lows.next]]--;
+    } else {
+        com_lows.count++;
+    }
+    com_lows.ring[com_lows.next] = (unsigned short)bucket;
+    com_lows.buckets[bucket]++;
+    com_lows.next = (com_lows.next + 1) % COM_LOWS_FRAMES;
+
+    if (com_lows.count < 1000 || now - com_lows.published < 500000) {
+        return;
+    }
+    com_lows.published = now;
+    Cvar_Set("com_lowsReport", va("%i %i", Com_LowsFps((com_lows.count + 99) / 100), Com_LowsFps((com_lows.count + 999) / 1000)));
+}
+
 static void Com_FrameTimeSample(void) {
     int64_t now;
 
@@ -2873,6 +2948,9 @@ void Com_Frame(void) {
     }
 
     Com_FrameTimeSample();
+    if (!com_dedicated->integer) {
+        Com_LowsSample();
+    }
 
     if (!com_dedicated->integer) {
         CL_LowLatencyWait();

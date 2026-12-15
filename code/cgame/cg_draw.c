@@ -833,6 +833,16 @@ static float CG_DrawInfoBoxes(float y, stereoFrame_t stereoFrame) {
 		if (s) {
 			n = CG_AddInfoBox(boxes, n, s);
 		}
+		if (cg_drawFPS.integer >= 2) {
+			char lows[32];
+			int low1 = 0, low01 = 0;
+
+			trap_Cvar_VariableStringBuffer("com_lowsReport", lows, sizeof(lows));
+			if (sscanf(lows, "%i %i", &low1, &low01) == 2 && low1 > 0) {
+				n = CG_AddInfoBox(boxes, n, va("1%% Low: %i", low1));
+				n = CG_AddInfoBox(boxes, n, va("0.1%% Low: %i", low01));
+			}
+		}
 	}
 	n = CG_AddLatencyBoxes(boxes, n);
 	if (ch_drawSpectators.integer && cg.snap->ps.persistant[PERS_FOLLOWERS] > 0) {

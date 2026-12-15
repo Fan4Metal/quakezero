@@ -199,7 +199,8 @@ static const cvarHelp_t cvarHelp[] = {
                     HV("ui/hud.txt") "Normal\n"
                     HV("ui/hud2.txt") "Small\n"
                     HV("ui/hud3.txt") "Large"},
-    {"cg_drawFPS", "shows the frame rate"},
+    {"cg_drawFPS", "shows the frame rate: 1 the frame rate, 2 also the 1% and 0.1% lows of play (menus and loading do not count)"},
+    {"com_lowsReport", "read-only: the 1% and 0.1% low frame rates that cg_drawFPS 2 shows"},
     {"cg_drawSnapshot", "shows the number of the current snapshot"},
     {"cg_lagometer", "network graph in the lower right\n"
                      HV("0") "Off\n"
