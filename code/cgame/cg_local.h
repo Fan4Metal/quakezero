@@ -1836,7 +1836,6 @@ extern vmCvar_t cg_ambient;
 extern vmCvar_t ch_gameEvents;
 extern vmCvar_t ch_recordMessage;
 extern vmCvar_t cg_lightningOpacity;
-extern vmCvar_t cg_enemyLightningOpacity;
 extern vmCvar_t cg_demoSkipPauses;
 extern vmCvar_t cg_demoRecording;
 extern vmCvar_t cg_demoName;

@@ -1120,26 +1120,15 @@ static void CG_CalculateWeaponPosition(vec3_t origin, vec3_t angles) {
     }
 }
 
-#define LIGHTNING_OPACITY_MIN_ENEMY 0.1f
-
 static float CG_LightningOpacity(int clientNum) {
-    int viewer = cg.predictedPlayerState.clientNum;
-    float opacity, least = 0.0f;
+    float opacity;
 
-    if (clientNum < 0 || clientNum >= MAX_CLIENTS) {
+    if (clientNum < 0 || clientNum >= MAX_CLIENTS || clientNum != cg.predictedPlayerState.clientNum) {
         return 1.0f;
     }
-    if (clientNum == viewer) {
-        opacity = (cg_lightningStyle.integer == 6) ? 0.0f : cg_lightningOpacity.value;
-    } else if (cgs.gametype < GT_TEAM || cgs.clientinfo[clientNum].team != cgs.clientinfo[viewer].team ||
-               cg.predictedPlayerState.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
-        opacity = cg_enemyLightningOpacity.value;
-        least = LIGHTNING_OPACITY_MIN_ENEMY;
-    } else {
-        return 1.0f;
-    }
-    if (opacity < least) {
-        return least;
+    opacity = (cg_lightningStyle.integer == 6) ? 0.0f : cg_lightningOpacity.value;
+    if (opacity < 0.0f) {
+        return 0.0f;
     }
     return opacity > 1.0f ? 1.0f : opacity;
 }
