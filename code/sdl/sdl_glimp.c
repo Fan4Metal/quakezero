@@ -746,7 +746,7 @@ static int GLimp_SetMode(int mode, int fullscreen, qboolean noborder, qboolean f
 
 #ifdef USE_VULKAN_API
         if (glimp_vulkan) {
-            glConfig.colorBits = testColorBits;
+            glConfig.colorBits = testColorBits == 24 ? 32 : testColorBits;
             glConfig.depthBits = testDepthBits;
             glConfig.stencilBits = testStencilBits;
             break;
@@ -829,6 +829,9 @@ static int GLimp_SetMode(int mode, int fullscreen, qboolean noborder, qboolean f
         SDL_GL_GetAttribute(SDL_GL_STENCIL_SIZE, &glConfig.stencilBits);
 
         glConfig.colorBits = realColorBits[0] + realColorBits[1] + realColorBits[2];
+        if (glConfig.colorBits == 24) {
+            glConfig.colorBits = 32;
+        }
 
         ri.Printf(PRINT_ALL, "Using %d color bits, %d depth, %d stencil display.\n",
                   glConfig.colorBits, glConfig.depthBits, glConfig.stencilBits);
