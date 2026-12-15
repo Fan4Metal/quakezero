@@ -3052,6 +3052,13 @@ void CL_LowLatencyWait(void) {
     }
 }
 
+qboolean CL_InPlay(void) {
+    if (!com_cl_running || !com_cl_running->integer || clc.state != CA_ACTIVE) {
+        return qfalse;
+    }
+    return (qboolean)!(Key_GetCatcher() & (KEYCATCH_CONSOLE | KEYCATCH_UI));
+}
+
 qboolean CL_SubMsecFrames(void) {
     if (!com_cl_running || !com_cl_running->integer || clc.state != CA_ACTIVE) {
         return qfalse;

@@ -713,6 +713,7 @@ void CL_UpdateApplyOnExit(void);
 void CL_Frame(int msec);
 void CL_LowLatencyWait(void);
 qboolean CL_SubMsecFrames(void);
+qboolean CL_InPlay(void);
 
 #define OFFICIAL_KEY_SIZE 65
 #define OFFICIAL_PROOF_BYTES 16

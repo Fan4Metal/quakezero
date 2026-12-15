@@ -111,6 +111,7 @@ qboolean com_gameClientRestarting = qfalse;
 char com_errorMessage[MAXPRINTMSG];
 
 void Com_WriteConfig_f(void);
+static void Com_WriteArchive(qboolean now);
 void Com_WriteClientConfig_f(void);
 void CIN_CloseAllVideos(void);
 
@@ -339,6 +340,7 @@ void QDECL Com_Error(int code, const char* fmt, ...) {
 void Com_Quit_f(void) {
     char* p = Cmd_Args();
     if (!com_errorEntered) {
+        Com_WriteArchive(qtrue);
         VM_Forced_Unload_Start();
         SV_Shutdown(p[0] ? p : "Server quit");
         CL_Shutdown(p[0] ? p : "Client quit", qtrue, qtrue);
@@ -2281,14 +2283,26 @@ void Com_WriteSplitConfig(const char* hwName, const char* repName) {
     FS_FCloseFile(f_hw);
 }
 
-void Com_WriteConfiguration(void) {
+static int com_configWaitSince;
+
+static void Com_WriteArchive(qboolean now) {
     if (!com_fullyInitialized) {
         return;
     }
 
     if (!(cvar_modifiedFlags & CVAR_ARCHIVE)) {
+        com_configWaitSince = 0;
         return;
     }
+    if (!now && !com_dedicated->integer && CL_InPlay()) {
+        if (!com_configWaitSince) {
+            com_configWaitSince = Sys_Milliseconds() | 1;
+        }
+        if (Sys_Milliseconds() - com_configWaitSince < 600000) {
+            return;
+        }
+    }
+    com_configWaitSince = 0;
     cvar_modifiedFlags &= ~CVAR_ARCHIVE;
 
     if (com_dedicated->integer || com_demoWindowParent) {
@@ -2296,6 +2310,10 @@ void Com_WriteConfiguration(void) {
     }
 
     Com_WriteSplitConfig(QZCONFIG_CFG, REPCONFIG_CFG);
+}
+
+void Com_WriteConfiguration(void) {
+    Com_WriteArchive(qfalse);
 }
 
 void Com_WriteConfig_f(void) {
