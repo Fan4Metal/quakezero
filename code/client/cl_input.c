@@ -816,9 +816,12 @@ void CL_CreateNewCommands(void) {
         int last = cl.cmds[cl.cmdNumber & CMD_MASK].serverTime;
         int maxfps = com_maxfps->integer;
         qboolean fixed = (maxfps <= 0 || maxfps > 250) ? (qboolean)!cl_cmdPerFrame->integer : (qboolean)(maxfps < 30);
+        qboolean fire = (qboolean)(((cmd.buttons | cl_pendingButtons) & BUTTON_ATTACK) &&
+                                   !(cl.cmds[cl.cmdNumber & CMD_MASK].buttons & BUTTON_ATTACK) && credit >= -CL_CMD_MSEC);
 
         if (cmd.serverTime >= last &&
-            (cmd.serverTime == last || (fixed && (cmd.serverTime - last < CL_CMD_MSEC || credit < CL_CMD_MSEC_MIN)))) {
+            (cmd.serverTime == last ||
+             (fixed && !fire && (cmd.serverTime - last < CL_CMD_MSEC || credit < CL_CMD_MSEC_MIN)))) {
             cl_pendingButtons |= cmd.buttons;
             if (cmd.upmove) {
                 cl_pendingUp = cmd.upmove;
@@ -831,7 +834,7 @@ void CL_CreateNewCommands(void) {
             cl_pendingValid = qtrue;
             return;
         }
-        if (fixed && cmd.serverTime > last) {
+        if (fixed && cmd.serverTime > last && !(fire && cmd.serverTime - last < CL_CMD_MSEC)) {
             steps = (cmd.serverTime - last) / CL_CMD_MSEC;
             cmd.serverTime = last + steps * CL_CMD_MSEC;
             if (steps > CL_CMD_SPLIT_MAX) {
