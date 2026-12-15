@@ -335,6 +335,7 @@ void Cvar_RegisterRange(vmCvar_t* vmCvar, const char* varName, const char* defau
                         const char* minValue, const char* maxValue, int flags);
 
 void Cvar_Update(vmCvar_t* vmCvar);
+int Cvar_Generation(void);
 
 void Cvar_Set(const char* var_name, const char* value);
 

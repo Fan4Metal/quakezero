@@ -1095,11 +1095,16 @@ void CG_RegisterCvars(void) {
 }
 
 void CG_UpdateCvars(void) {
-    int i;
+    static int seen = -1;
+    int i, now;
     cvarTable_t* cv;
 
-    for (i = 0, cv = cvarTable; i < cvarTableSize; i++, cv++) {
-        trap_Cvar_Update(cv->vmCvar);
+    now = trap_Cvar_Generation();
+    if (now != seen) {
+        seen = now;
+        for (i = 0, cv = cvarTable; i < cvarTableSize; i++, cv++) {
+            trap_Cvar_Update(cv->vmCvar);
+        }
     }
 
     if (!cg.loading) {
