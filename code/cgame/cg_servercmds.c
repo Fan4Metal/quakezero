@@ -908,6 +908,8 @@ static void CG_ConfigStringModified(void) {
 
     trap_GetGameState(&cgs.gameState);
 
+    CG_ResetPredictionCache();
+
     str = CG_ConfigString(num);
 
     if (num == CS_MUSIC) {
