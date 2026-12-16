@@ -2109,6 +2109,7 @@ void Com_Init(char* commandLine) {
     Com_StartupVariable(NULL);
 
     if (!Cvar_VariableIntegerValue("dedicated")) {
+        Steam_Overlay();
         Steam_PromptToStart();
     }
 
