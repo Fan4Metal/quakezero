@@ -211,7 +211,7 @@ static void ST_Read(int i) {
         ST_ReadBind(i);
         return;
     }
-    trap_Cvar_VariableStringBuffer(stCvars[i].cvar, st.values[i], sizeof(st.values[i]));
+    trap_Cvar_LatchedVariableStringBuffer(stCvars[i].cvar, st.values[i], sizeof(st.values[i]));
 }
 
 static void ST_ReadAll(void) {
@@ -1999,6 +1999,7 @@ static void ST_DrawRow(int i, float y, const smRect_t* clip) {
         stTipRowH = h;
     }
     SM_Fill(x, y, w, h, stLayout[i].odd ? strRowOdd : strRowEven, clip);
+    SM_Hit(x, y, w, h, ST_HIT_ROW, i, clip);
     if (SM_TextInside(base, 15, clip)) {
         float tw = cx - x - STR_ROW_PAD - 10;
 
@@ -2012,7 +2013,6 @@ static void ST_DrawRow(int i, float y, const smRect_t* clip) {
                    ST_HIT_RESET, i, clip);
         }
     }
-    SM_Hit(x, y, w, h, ST_HIT_ROW, i, clip);
 
     switch (cv->widget) {
         case ST_BOOL:
