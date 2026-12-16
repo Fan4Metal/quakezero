@@ -835,7 +835,7 @@ static cvarTable_t cvarTable[] = {
     {&cg_spawnPeekPanel, "cg_spawnPeekPanel", "0", CVAR_USERSAVE | CVAR_ARCHIVE, "0", "1"},
     {&cg_spawnPeekHeat, "cg_spawnPeekHeat", "0", CVAR_USERSAVE | CVAR_ARCHIVE, "0", "1"},
     {&cg_spawnPeekSim, "cg_spawnPeekSim", "0", CVAR_USERSAVE | CVAR_ARCHIVE, "0", "1"},
-    {&cg_spawnPeekWeighted, "cg_spawnPeekWeighted", "1", CVAR_USERSAVE | CVAR_ARCHIVE, "0", "1"},
+    {&cg_spawnPeekWeighted, "cg_spawnPeekWeighted", "0", CVAR_USERSAVE | CVAR_ARCHIVE, "0", "1"},
     {&cg_killBeep, "cg_killBeep", "7", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "16"},
     {&cg_levelTimerDirection, "cg_levelTimerDirection", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
     {&cg_lightningImpact, "cg_lightningImpact", "1", CVAR_USERSAVE | CVAR_VM_CREATED | CVAR_REPLICATE | CVAR_ARCHIVE, "0", "1"},
