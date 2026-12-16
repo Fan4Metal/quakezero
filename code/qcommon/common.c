@@ -2863,7 +2863,7 @@ void Com_Frame(void) {
             } else if (com_maxfps->integer >= 30) {
                 minMsec = 1000 / com_maxfps->integer;
                 capUs = 1000000 / com_maxfps->integer;
-                if (minMsec < 1)
+                if (minMsec <= 1)
                     com_subMsec = CL_SubMsecFrames();
             } else {
                 minMsec = 1;
@@ -2884,7 +2884,7 @@ void Com_Frame(void) {
 
             if (com_subMsec) {
                 minMsec = 0;
-                capUs = com_maxfps->integer > 1000 ? 1000000 / com_maxfps->integer : 0;
+                capUs = com_maxfps->integer >= 30 ? 1000000 / com_maxfps->integer : 0;
                 bias = 0;
             }
         }
