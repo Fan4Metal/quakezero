@@ -360,6 +360,10 @@ void CG_SpawnPeekServerCommand(const char* cmd) {
         int i;
         int n = atoi(CG_Argv(1));
 
+        if (n > (trap_Argc() - 2) / 2) {
+            n = (trap_Argc() - 2) / 2;
+        }
+
         for (i = 0; i < n; i++) {
             int idx = atoi(CG_Argv(2 + i * 2));
             int ms = atoi(CG_Argv(3 + i * 2));
