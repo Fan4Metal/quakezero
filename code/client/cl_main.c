@@ -3465,7 +3465,7 @@ void CL_InitRef(void) {
 
     rendererLib = NULL;
 
-    if (Q_stristr(Sys_BinaryName(), "-vulkan")) {
+    if (Q_stristr(Sys_BinaryName(), "-vulkan") || getenv("QUAKEZERO_VULKAN")) {
         Com_sprintf(dllName, sizeof(dllName), "vulkan" ARCH_STRING DLL_EXT);
         rendererLib = Sys_LoadDll(dllName, qfalse);
         if (!rendererLib)
