@@ -1,115 +1,56 @@
-English · [Español](#contribuir-a-quake-zero)
+# Contributing
 
-# Contributing to Quake Zero
+Bug reports, suggestions, testing and pull requests are welcome. You can contribute in English or Spanish.
 
-Quake Zero is a project I maintain with help from the Quake Club community. Every contribution is welcome, whether it's reporting bugs, suggesting improvements or contributing code directly.
+## Issues
 
-## Before opening an issue
+Check open and closed issues before filing a new one. If possible, test the latest stable release or preview and include the version, system and steps to reproduce the problem. If something works differently in Quake Live, a comparison using the same settings is particularly useful.
 
-- Check whether a related issue already exists, including closed ones.
-- Check whether the problem still happens on the latest stable release or preview.
-- If you need help installing or using the game, you can visit the support channel on the [Quake Club Discord](https://discord.gg/JKDWykm2Jy).
+For in-game problems, `/logfile 2` writes the console output to `baseqz/qconsole.log`. If the game crashes, include `baseqz/crash.txt` if available. Review logs and configs for passwords or other private information before posting them. Share crash dumps and full crash archives privately.
 
-## Reporting a bug
-
-Use the **Bug report** form and include any information that could help me reproduce it.
-
-If the game crashes, run `/logfile 2` in the console, reproduce the problem and attach the `baseqz/qconsole.log` file.
-
-Screenshots, videos and configs also help a lot. Before sharing them, make sure they don't contain private information, such as `rconPassword` or `password`.
-
-## Differences from Quake Live
-
-One of Quake Zero's priorities is to preserve the behavior of the original Quake Live.
-
-If you find a difference that isn't intentional, use the **Difference from Quake Live** form. If possible, compare both clients using the same settings.
-
-## Suggesting an improvement
-
-You can use the **Feature request** form to share your ideas.
-
-Proposals that improve the game are welcome. If a feature changes the original behavior of Quake Live, the idea is to offer it as an option that is off by default, as long as it doesn't compromise competitive integrity or the game's compatibility.
+For help installing, configuring or playing the game, use the [Quake Club Discord](https://discord.gg/JKDWykm2Jy). Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Pull requests
 
-If you're planning a significant change, I recommend discussing it first in an issue or on Discord. That way we can talk about the proposal before you spend time implementing it.
+For larger changes, open an issue or discuss the idea on Discord first. Small fixes can go straight to a pull request.
 
-For small fixes, you can open a PR directly.
+- Target `main` and keep each PR focused on one change.
+- Explain what changed and how you tested it. Include screenshots for visual changes when useful.
+- Preserve retail compatibility. Changes to gameplay should be optional and off by default, and must not compromise competitive play.
+- Do not add proprietary Quake Live files or assets extracted from them. Include the source and license of any third-party resources; they must allow redistribution under terms compatible with the project, including commercial redistribution.
+- Follow the existing code style. Keep explanations in the PR rather than adding comments to the code.
 
-- Keep each PR focused on a single change.
-- Use `main` as the target branch.
-- Explain what changes, why, and how you tested it.
-- For visual changes, include a screenshot or a video.
-- Don't include original Quake Live files or assets extracted from them.
-- The code doesn't use comments; if something needs explaining, put it in the PR description.
-- You can write in English or Spanish.
+Build instructions are in [BUILDING.md](../BUILDING.md). I review PRs personally and may adjust a patch before integrating it. If I apply it as a separate commit, GitHub may show the PR as closed rather than merged; the contribution retains its author and credit.
 
-I personally review every PR and sometimes make a few adjustments before integrating it. A PR may show as *Closed* instead of *Merged* if the changes were integrated through a separate commit.
+Code contributions are accepted under the project's [GPL v2 license](../COPYING.txt). Third-party resources retain their respective licenses.
 
-This doesn't mean your contribution was rejected. Authorship and credit are kept in the commits, the release notes and the README.
+## Español
 
-## Security
+<details>
+<summary>Guía en español</summary>
 
-If you find a vulnerability, please don't publish it in an issue. See [SECURITY.md](SECURITY.md) to report it privately.
+Se agradecen los reportes de errores, las propuestas, las pruebas y los pull requests. Puedes contribuir en español o en inglés.
 
-## License
+### Issues
 
-Quake Zero is distributed under the GPL v2 license. By contributing to the project, you agree that your contributions will be distributed under the terms of this license.
+Revisa los issues abiertos y cerrados antes de abrir uno nuevo. Si puedes, prueba la última versión estable o preview e indica la versión, el sistema y los pasos para reproducir el problema. Si algo funciona distinto en Quake Live, ayuda mucho comparar ambos clientes con la misma configuración.
 
----
+Para problemas dentro del juego, `/logfile 2` guarda la salida de la consola en `baseqz/qconsole.log`. Si el juego se cierra, adjunta también `baseqz/crash.txt` si está disponible. Revisa los logs y las configs antes de publicarlos y elimina contraseñas u otros datos privados. Envía los volcados de memoria y los informes completos de crash por privado.
 
-# Contribuir a Quake Zero
+Si necesitas ayuda para instalar, configurar o jugar, utiliza el [Discord de Quake Club](https://discord.gg/JKDWykm2Jy). Para reportar vulnerabilidades, consulta [SECURITY.md](SECURITY.md).
 
-Quake Zero es un proyecto que mantengo con ayuda de la comunidad de Quake Club. Cualquier aporte es bienvenido, ya sea reportando errores, proponiendo mejoras o contribuyendo directamente al código.
+### Pull requests
 
-## Antes de abrir un issue
+Si vas a trabajar en un cambio grande, coméntalo primero en un issue o en Discord. Para correcciones pequeñas, puedes abrir un PR directamente.
 
-- Revisa si ya existe un issue relacionado, incluyendo los cerrados.
-- Comprueba si el problema sigue ocurriendo en la última versión estable o preview.
-- Si necesitas ayuda con la instalación o el uso del juego, puedes acudir al canal de soporte del [Discord de Quake Club](https://discord.gg/JKDWykm2Jy).
+- Utiliza `main` como destino y limita cada PR a un cambio.
+- Explica qué cambiaste y cómo lo probaste. Adjunta capturas si el cambio es visual y ayudan a entenderlo.
+- Mantén la compatibilidad con retail. Los cambios en la jugabilidad deben ser opcionales, estar desactivados por defecto y no afectar al juego competitivo.
+- No incluyas archivos propietarios de Quake Live ni recursos extraídos de ellos. Indica el origen y la licencia de los recursos de terceros; deben permitir su redistribución bajo términos compatibles con el proyecto, incluida la redistribución comercial.
+- Sigue el estilo del código existente. Deja las explicaciones en el PR en lugar de añadir comentarios al código.
 
-## Reportar un error
+Las instrucciones de compilación están en [BUILDING.md](../BUILDING.md). Reviso los PR personalmente y a veces ajusto los cambios antes de integrarlos. Si aplico un cambio mediante un commit aparte, GitHub puede mostrar el PR como cerrado en lugar de integrado, pero se mantienen la autoría y los créditos.
 
-Utiliza el formulario **Reportar un error** e incluye toda la información que pueda ayudarme a reproducirlo.
+Las contribuciones de código se aceptan bajo la [licencia GPL v2](../COPYING.txt) del proyecto. Los recursos de terceros conservan sus respectivas licencias.
 
-Si el juego se cierra inesperadamente, ejecuta `/logfile 2` en la consola, reproduce el problema y adjunta el archivo `baseqz/qconsole.log`.
-
-Las capturas, videos y configs también son de mucha ayuda. Antes de compartirlos, comprueba que no contengan información privada, como `rconPassword` o `password`.
-
-## Diferencias con Quake Live
-
-Una de las prioridades de Quake Zero es conservar el comportamiento de Quake Live original.
-
-Si encuentras alguna diferencia que no sea intencional, utiliza el formulario **Diferencia con Quake Live**. En lo posible, compara ambos clientes utilizando la misma configuración.
-
-## Proponer una mejora
-
-Puedes utilizar el formulario **Proponer una mejora** para compartir tus ideas.
-
-Las propuestas que mejoren el juego son bienvenidas. Si una función altera el comportamiento original de Quake Live, la idea es ofrecerla como una opción desactivada por defecto, siempre que no comprometa la integridad competitiva ni la compatibilidad del juego.
-
-## Pull requests
-
-Si tienes pensado trabajar en un cambio importante, te recomiendo comentarlo primero en un issue o en Discord. Así podemos discutir la propuesta antes de que inviertas tiempo en implementarla.
-
-Para correcciones pequeñas, puedes abrir un PR directamente.
-
-- Procura que cada PR se centre en un solo cambio.
-- Utiliza `main` como rama de destino.
-- Explica qué cambia, por qué y cómo lo probaste.
-- Si el cambio es visual, incluye una captura o un video.
-- No incluyas archivos originales de Quake Live ni recursos extraídos de ellos.
-- El código no lleva comentarios; si algo necesita explicación, inclúyelo en la descripción del PR.
-- Puedes escribir en español o inglés.
-
-Reviso personalmente cada PR y, en ocasiones, hago algunos ajustes antes de integrarlo. Es posible que un PR aparezca como *Closed* en lugar de *Merged* si los cambios se integraron mediante un commit independiente.
-
-Esto no significa que el aporte haya sido rechazado. La autoría y los créditos correspondientes se mantienen en los commits, las notas de lanzamiento y el README.
-
-## Seguridad
-
-Si encuentras una vulnerabilidad, evita publicarla en un issue. Consulta [SECURITY.md](SECURITY.md) para reportarla de forma privada.
-
-## Licencia
-
-Quake Zero se distribuye bajo la licencia GPL v2. Al contribuir al proyecto, aceptas que tus aportes se distribuyan bajo los términos de esta licencia.
+</details>
