@@ -41,7 +41,6 @@ static struct {
     qboolean requested;
     int requestTime;
     int firstRequestTime;
-    int lastUpdate;
     qboolean haveGeom;
     qboolean rulesKnown;
     qboolean wasDemo;
@@ -56,6 +55,7 @@ static struct {
     float nearest[SPE_MAX_SPAWNS];
     int kind[SPE_MAX_SPAWNS];
     int itemTime[SPE_MAX_ITEMS];
+    int itemEnd[SPE_MAX_ITEMS];
     speSpawn_t spawns[SPE_MAX_SPAWNS];
     speItem_t items[SPE_MAX_ITEMS];
 } spe;
@@ -351,11 +351,6 @@ void CG_SpawnPeekServerCommand(const char* cmd) {
         return;
     }
 
-    if (!Q_stricmp(cmdName, "speekp")) {
-        spe.lastUpdate = cg.time;
-        return;
-    }
-
     if (!Q_stricmp(cmdName, "speeki")) {
         int i;
         int n = atoi(CG_Argv(1));
@@ -369,7 +364,7 @@ void CG_SpawnPeekServerCommand(const char* cmd) {
             int ms = atoi(CG_Argv(3 + i * 2));
 
             if (idx >= 0 && idx < SPE_MAX_ITEMS) {
-                spe.itemTime[idx] = ms;
+                spe.itemEnd[idx] = ms > 0 ? cg.time + ms : 0;
             }
         }
         return;
@@ -1129,6 +1124,14 @@ static qboolean SPE_IsSpectator(void) {
     return qfalse;
 }
 
+static void SPE_FeedItems(void) {
+    int i;
+
+    for (i = 0; i < spe.numItems; i++) {
+        spe.itemTime[i] = spe.itemEnd[i] > cg.time ? spe.itemEnd[i] - cg.time : 0;
+    }
+}
+
 void CG_SpawnPeekFrame(void) {
     if (!cg.snap) {
         return;
@@ -1179,6 +1182,7 @@ void CG_SpawnPeekFrame(void) {
         memset(spe.sim, 0, sizeof(spe.sim));
         memset(spe.nearest, 0, sizeof(spe.nearest));
         memset(spe.itemTime, 0, sizeof(spe.itemTime));
+        memset(spe.itemEnd, 0, sizeof(spe.itemEnd));
         speDemoLoaded = qfalse;
         Q_strncpyz(speDemoMap, "", sizeof(speDemoMap));
         return;
@@ -1202,6 +1206,8 @@ void CG_SpawnPeekFrame(void) {
         SPE_LocalCompute(qfalse);
         if (!spe.wasFeeding) {
             SPE_DemoItems();
+        } else {
+            SPE_FeedItems();
         }
     }
 }

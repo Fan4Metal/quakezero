@@ -22,23 +22,13 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 #include "g_local.h"
 
-#define SPEEK_MAX_LIST      64
 #define SPEEK_MAX_SPOTS     512
 #define SPEEK_MAX_ITEMS     512
-#define SPEEK_MAX_CANDIDATES 26
-#define SPEEK_UPDATE_MSEC   150
 #define SPEEK_CHUNK         820
-
-typedef struct {
-    gentity_t* spot;
-    int index;
-    float dist;
-} speekCandidate_t;
 
 typedef struct {
     qboolean enabled;
     qboolean geomSent;
-    int nextUpdate;
 } speekClient_t;
 
 static speekClient_t speekClients[MAX_CLIENTS];
@@ -49,6 +39,9 @@ static int speekNumSpots;
 
 static gentity_t* speekItems[SPEEK_MAX_ITEMS];
 static int speekNumItems;
+static int speekItemEnd[SPEEK_MAX_ITEMS];
+static qboolean speekItemChanged[SPEEK_MAX_ITEMS];
+static int speekItemCount;
 
 static const char* speekSpawnClassnames[] = {
     "info_player_deathmatch",
@@ -85,193 +78,6 @@ static void SPE_BuildLists(void) {
             !(ent->flags & FL_DROPPED_ITEM)) {
             speekItems[speekNumItems++] = ent;
         }
-    }
-}
-
-static void SPE_ResolveMode(gentity_t* ent, int* team, int* otherTeam, qboolean* initial) {
-    int gt = g_gametype.integer;
-    qboolean teamSpawns = (qboolean)(gt >= GT_CA && gt <= GT_AD);
-
-    *team = 0;
-    *otherTeam = 0;
-    *initial = qfalse;
-
-    if (gt == GT_DUEL && !ent->client->pers.initialSpawn) {
-        *initial = qtrue;
-    }
-
-    if (!teamSpawns) {
-        return;
-    }
-
-    if (ent->client->pers.teamState.state == TEAM_BEGIN || (gt == GT_AD && !level.warmupTime)) {
-        *initial = qtrue;
-    }
-
-    *team = (ent->client->sess.sessionTeam == TEAM_RED) ? TEAM_RED : TEAM_BLUE;
-
-    if (gt == GT_FREEZE || gt == GT_DOMINATION) {
-        *otherTeam = *team;
-    } else {
-        *otherTeam = (*team == TEAM_RED) ? TEAM_BLUE : TEAM_RED;
-    }
-}
-
-static void SPE_Compute(gentity_t* ent, int team, int otherTeam, qboolean initial, float* probs) {
-    speekCandidate_t list[SPEEK_MAX_LIST];
-    const char* classname;
-    float ratio;
-    float weight;
-    float dist;
-    float nearest;
-    float threshold;
-    int numSpots;
-    int numCandidates;
-    int count;
-    int i;
-    int k;
-    int r;
-    int pickCounts[SPEEK_MAX_LIST];
-
-    memset(probs, 0, sizeof(float) * speekNumSpots);
-
-    if (team == TEAM_RED) {
-        classname = initial ? "team_CTF_redplayer" : "team_CTF_redspawn";
-    } else if (team == TEAM_BLUE) {
-        classname = initial ? "team_CTF_blueplayer" : "team_CTF_bluespawn";
-    } else {
-        classname = "info_player_deathmatch";
-    }
-
-    ratio = g_spawnRandomRatio.value;
-    if (ratio < 0.1f) {
-        ratio = 0.1f;
-    } else if (ratio > 1.0f) {
-        ratio = 1.0f;
-    }
-
-    numSpots = 0;
-    numCandidates = 3;
-    count = 0;
-
-    for (i = 0; i < speekNumSpots; i++) {
-        gentity_t* spot = speekSpots[i];
-
-        if (count >= SPEEK_MAX_CANDIDATES) {
-            break;
-        }
-
-        if (Q_stricmp(spot->classname, classname)) {
-            continue;
-        }
-
-        if (spot->spawnflags & 2) {
-            continue;
-        }
-
-        if (!team && initial && !(spot->spawnflags & 1)) {
-            continue;
-        }
-
-        numSpots++;
-        numCandidates = (int)ceil(numSpots * ratio);
-        if (numCandidates > SPEEK_MAX_CANDIDATES) {
-            numCandidates = SPEEK_MAX_CANDIDATES;
-        } else if (numCandidates < 3) {
-            numCandidates = 3;
-        }
-
-        threshold = (count >= numCandidates && count >= 5) ? list[count - 1].dist : 0.0f;
-
-        nearest = -1.0f;
-        for (k = 0; k < level.maxclients; k++) {
-            gclient_t* cl = g_entities[k].client;
-
-            if (!cl || cl->pers.connected == CON_DISCONNECTED ||
-                cl->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR || cl->ps.stats[STAT_HEALTH] <= 0) {
-                continue;
-            }
-
-            weight = 1.0f;
-            if (otherTeam && cl->ps.persistant[PERS_TEAM] == otherTeam) {
-                if (g_enemyTeamRespawnRatio.value == 0) {
-                    continue;
-                }
-                weight = g_enemyTeamRespawnRatio.value;
-            }
-
-            dist = (float)fabs(spot->s.origin[0] - cl->ps.origin[0]);
-            if ((float)fabs(spot->s.origin[1] - cl->ps.origin[1]) > dist) {
-                dist = (float)fabs(spot->s.origin[1] - cl->ps.origin[1]);
-            }
-            if ((float)fabs(spot->s.origin[2] - cl->ps.origin[2]) > dist) {
-                dist = (float)fabs(spot->s.origin[2] - cl->ps.origin[2]);
-            }
-            dist *= weight;
-
-            if (nearest == -1.0f || dist < nearest) {
-                nearest = dist;
-                if (threshold != 0 && dist <= threshold) {
-                    break;
-                }
-            }
-        }
-
-        if (nearest > threshold && count < SPEEK_MAX_LIST - 1) {
-            for (k = count; k > 0 && list[k - 1].dist < nearest; k--) {
-                list[k] = list[k - 1];
-            }
-            list[k].spot = spot;
-            list[k].index = i;
-            list[k].dist = nearest;
-            count++;
-        }
-    }
-
-    if (!count) {
-        if (!numSpots) {
-            return;
-        }
-        for (i = 0; i < speekNumSpots; i++) {
-            gentity_t* spot = speekSpots[i];
-
-            if (Q_stricmp(spot->classname, classname)) {
-                continue;
-            }
-            if (!team && initial && !(spot->spawnflags & 1)) {
-                continue;
-            }
-            probs[i] = 1.0f / (float)numSpots;
-        }
-        return;
-    }
-
-    if (numCandidates > count) {
-        numCandidates = count;
-    }
-
-    while (numCandidates > 0 && list[numCandidates - 1].dist < (float)g_spawnMinDistance.integer) {
-        numCandidates--;
-    }
-    if (!numCandidates) {
-        numCandidates = 1;
-    }
-
-    memset(pickCounts, 0, sizeof(pickCounts));
-    for (r = 0; r < 0x8000; r++) {
-        int pick = (int)((r / 32767.0) * numCandidates);
-
-        if (pick >= count) {
-            pick = count - 1;
-        }
-        if (pick < 0) {
-            pick = 0;
-        }
-        pickCounts[pick]++;
-    }
-
-    for (i = 0; i < numCandidates; i++) {
-        probs[list[i].index] = pickCounts[i] / 32768.0f;
     }
 }
 
@@ -347,83 +153,32 @@ static void SPE_SendGeometry(int clientNum) {
     }
 }
 
-static void SPE_SendUpdate(int clientNum, gentity_t* ent) {
-    static float probsRed[SPEEK_MAX_SPOTS];
-    static float probsBlue[SPEEK_MAX_SPOTS];
-    static float probsFFA[SPEEK_MAX_SPOTS];
+static int SPE_ItemEnd(gentity_t* item) {
+    if (item->nextthink && item->think == RespawnItem) {
+        return item->nextthink;
+    }
+    return -1;
+}
+
+static void SPE_SendItems(int clientNum, qboolean changedOnly) {
     char pairs[MAX_STRING_CHARS];
-    int team;
-    int otherTeam;
-    int num;
-    int len;
+    int len = 0;
+    int num = 0;
     int i;
-    qboolean initial;
-    qboolean teamSpawns;
 
-    SPE_ResolveMode(ent, &team, &otherTeam, &initial);
-
-    teamSpawns = (qboolean)(g_gametype.integer >= GT_CA && g_gametype.integer <= GT_AD);
-
-    memset(probsRed, 0, sizeof(probsRed));
-    memset(probsBlue, 0, sizeof(probsBlue));
-    memset(probsFFA, 0, sizeof(probsFFA));
-
-    if (teamSpawns) {
-        int sameTeam = (g_gametype.integer == GT_FREEZE || g_gametype.integer == GT_DOMINATION);
-
-        SPE_Compute(ent, TEAM_RED, sameTeam ? TEAM_RED : TEAM_BLUE, initial, probsRed);
-        SPE_Compute(ent, TEAM_BLUE, sameTeam ? TEAM_BLUE : TEAM_RED, initial, probsBlue);
-    } else {
-        SPE_Compute(ent, 0, 0, initial, probsFFA);
-    }
-
-    len = 0;
-    num = 0;
-    pairs[0] = '\0';
-
-    for (i = 0; i < speekNumSpots; i++) {
-        const char* classname = speekSpots[i]->classname;
-        float prob;
-
-        if (teamSpawns) {
-            if (!Q_stricmpn(classname, "team_CTF_red", 12)) {
-                prob = probsRed[i];
-            } else if (!Q_stricmpn(classname, "team_CTF_blue", 13)) {
-                prob = probsBlue[i];
-            } else {
-                prob = 0.0f;
-            }
-        } else {
-            prob = Q_stricmp(classname, "info_player_deathmatch") ? 0.0f : probsFFA[i];
-        }
-
-        if (prob <= 0.0f) {
-            continue;
-        }
-
-        len += Com_sprintf(pairs + len, sizeof(pairs) - len, " %d %d", i, (int)(prob * 1000.0f + 0.5f));
-        num++;
-
-        if (len > (int)sizeof(pairs) - 160) {
-            break;
-        }
-    }
-
-    trap_SendServerCommand(clientNum, va("speekp %d%s", num, pairs));
-
-    len = 0;
-    num = 0;
     pairs[0] = '\0';
 
     for (i = 0; i < speekNumItems; i++) {
-        gentity_t* item = speekItems[i];
-        int remaining = -1;
+        int remaining;
 
-        if (item->nextthink && item->think == RespawnItem) {
-            remaining = item->nextthink - level.time;
-            if (remaining < 0) {
-                remaining = 0;
-            }
+        if (changedOnly && !speekItemChanged[i]) {
+            continue;
+        }
+
+        if (speekItemEnd[i] < 0) {
+            remaining = -1;
+        } else {
+            remaining = speekItemEnd[i] > level.time ? speekItemEnd[i] - level.time : 0;
         }
 
         len += Com_sprintf(pairs + len, sizeof(pairs) - len, " %d %d", i, remaining);
@@ -477,7 +232,6 @@ void Cmd_SpawnPeek_f(gentity_t* ent) {
 
     speekClients[clientNum].enabled = qtrue;
     speekClients[clientNum].geomSent = qfalse;
-    speekClients[clientNum].nextUpdate = 0;
 
     trap_SendServerCommand(clientNum, "print \"^5spawnpeek^7: on, analysing spawn points\n\"");
 
@@ -488,10 +242,12 @@ void Cmd_SpawnPeek_f(gentity_t* ent) {
 
 void G_SpawnPeekFrame(void) {
     qboolean any = qfalse;
+    qboolean anyChanged = qfalse;
     int i;
 
     if (level.time < speekLevelTime) {
         memset(speekClients, 0, sizeof(speekClients));
+        speekItemCount = 0;
     }
     speekLevelTime = level.time;
 
@@ -532,9 +288,18 @@ void G_SpawnPeekFrame(void) {
 
     SPE_BuildLists();
 
-    for (i = 0; i < level.maxclients; i++) {
-        gentity_t* ent = &g_entities[i];
+    for (i = 0; i < speekNumItems; i++) {
+        int end = SPE_ItemEnd(speekItems[i]);
 
+        speekItemChanged[i] = (qboolean)(i >= speekItemCount || end != speekItemEnd[i]);
+        if (speekItemChanged[i]) {
+            speekItemEnd[i] = end;
+            anyChanged = qtrue;
+        }
+    }
+    speekItemCount = speekNumItems;
+
+    for (i = 0; i < level.maxclients; i++) {
         if (!speekClients[i].enabled) {
             continue;
         }
@@ -542,12 +307,9 @@ void G_SpawnPeekFrame(void) {
         if (!speekClients[i].geomSent) {
             SPE_SendGeometry(i);
             speekClients[i].geomSent = qtrue;
-            speekClients[i].nextUpdate = 0;
-        }
-
-        if (level.time >= speekClients[i].nextUpdate) {
-            SPE_SendUpdate(i, ent);
-            speekClients[i].nextUpdate = level.time + SPEEK_UPDATE_MSEC;
+            SPE_SendItems(i, qfalse);
+        } else if (anyChanged) {
+            SPE_SendItems(i, qtrue);
         }
     }
 }

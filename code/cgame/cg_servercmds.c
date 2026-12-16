@@ -1676,7 +1676,7 @@ static void CG_ServerCommand(void) {
     }
 
     if (!strcmp(cmd, "speekg") || !strcmp(cmd, "speekgen") || !strcmp(cmd, "speekoff") ||
-        !strcmp(cmd, "speekp") || !strcmp(cmd, "speeki")) {
+        !strcmp(cmd, "speeki")) {
         CG_SpawnPeekServerCommand(cmd);
         return;
     }
