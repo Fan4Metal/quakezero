@@ -980,7 +980,7 @@ static void CG_Missile(centity_t* cent) {
         ent.reType = RT_SPRITE;
         ent.radius = 16;
         ent.rotation = 0;
-        ent.customShader = cgs.media.plasmaBallShader;
+        ent.customShader = cg_plasmaStyle.integer == 3 ? cgs.media.plasmaSquareShader : cgs.media.plasmaBallShader;
         trap_R_AddRefEntityToScene(&ent);
         return;
     }
@@ -993,6 +993,10 @@ static void CG_Missile(centity_t* cent) {
         if (s1->generic1 == TEAM_BLUE) {
             ent.hModel = cgs.media.blueProxMine;
         }
+    }
+
+    if (s1->weapon == WP_ROCKET_LAUNCHER && cg_rocketStyle.integer == 3) {
+        ent.customSkin = cgs.media.rocketSquareSkin;
     }
 
     if (s1->weapon == WP_GRENADE_LAUNCHER) {

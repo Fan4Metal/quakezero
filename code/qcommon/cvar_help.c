@@ -464,10 +464,12 @@ static const cvarHelp_t cvarHelp[] = {
     {"cg_railImpactScale", "size of the ripple and mark where a rail hits a wall, 0 to 2; 1 = normal, 0 = hidden (the sound stays)"},
     {"cg_rocketStyle", "rocket trail\n"
                        HV("1") "No plume\n"
-                       HV("2") "Fire plume"},
+                       HV("2") "Fire plume\n"
+                       HV("3") "Square"},
     {"cg_plasmaStyle", "plasma bolts\n"
                        HV("1") "No trail\n"
-                       HV("2") "Particle trails"},
+                       HV("2") "Particle trails\n"
+                       HV("3") "Square"},
     {"cg_lightningStyle", "lightning gun beam\n"
                           HV("1") "Quake Live\n"
                           HV("2") "QuakeWorld\n"

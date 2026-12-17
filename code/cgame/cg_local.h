@@ -976,6 +976,7 @@ typedef struct {
     qhandle_t smokePuffRageProShader;
     qhandle_t shotgunSmokePuffShader;
     qhandle_t plasmaBallShader;
+    qhandle_t plasmaSquareShader;
     qhandle_t waterBubbleShader;
     qhandle_t bloodTrailShader;
     qhandle_t bloodSprayShaders[4];
@@ -1033,6 +1034,8 @@ typedef struct {
     qhandle_t plasmaExplosionShader;
     qhandle_t bulletExplosionShader;
     qhandle_t rocketExplosionShader;
+    qhandle_t rocketSquareExplosionShader;
+    qhandle_t rocketSquareSkin;
     qhandle_t grenadeExplosionShader;
     qhandle_t bfgExplosionShader;
     qhandle_t bloodExplosionShader;
