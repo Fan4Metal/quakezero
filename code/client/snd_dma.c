@@ -951,11 +951,9 @@ static void S_VideoResync(int shift) {
     Com_Memset(s_rawend, 0, sizeof(s_rawend));
     clc.aviSoundFrameRemainder = 0;
 
-    SNDDMA_BeginPainting();
     if (dma.buffer) {
         Com_Memset(dma.buffer, dma.samplebits == 8 ? 0x80 : 0, dma.samples * dma.samplebits / 8);
     }
-    SNDDMA_Submit();
 }
 
 static qboolean S_GetSoundtime(void) {
