@@ -709,7 +709,8 @@ static void Intro_Start(void) {
     if (intro.state != INTRO_IDLE) {
         return;
     }
-    if (com_dedicated->integer || clc.state != CA_DISCONNECTED || !Intro_Register()) {
+    if (com_dedicated->integer || clc.state != CA_DISCONNECTED ||
+        Cvar_VariableIntegerValue("cl_skipIntro") || !Intro_Register()) {
         intro.state = INTRO_DONE;
         return;
     }
