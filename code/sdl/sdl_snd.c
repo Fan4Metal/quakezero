@@ -96,23 +96,19 @@ static void SNDDMA_PrintAudiospec(const char* str, const SDL_AudioSpec* spec, in
 
 int SND_PlaybackDevice(int index, char* name, int size) {
     SDL_AudioDeviceID* devices;
+    qboolean opened = SDL_WasInit(SDL_INIT_AUDIO) ? qfalse : qtrue;
     int count = 0;
 
-    if (!SDL_WasInit(SDL_INIT_AUDIO)) {
-        if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
-            Com_Printf("SND_PlaybackDevice: SDL_InitSubSystem failed: %s\n", SDL_GetError());
-            return 0;
-        }
+    if (name && size > 0) {
+        name[0] = '\0';
+    }
+    if (opened && !SDL_InitSubSystem(SDL_INIT_AUDIO)) {
+        Com_Printf("SND_PlaybackDevice: SDL_InitSubSystem failed: %s\n", SDL_GetError());
+        return 0;
     }
 
     devices = SDL_GetAudioPlaybackDevices(&count);
-    if (index < 0 || !name || size <= 0) {
-        SDL_free(devices);
-        return count;
-    }
-
-    name[0] = '\0';
-    if (devices && index < count) {
+    if (devices && index >= 0 && index < count && name && size > 0) {
         const char* deviceName = SDL_GetAudioDeviceName(devices[index]);
 
         if (deviceName) {
@@ -120,6 +116,9 @@ int SND_PlaybackDevice(int index, char* name, int size) {
         }
     }
     SDL_free(devices);
+    if (opened) {
+        SDL_QuitSubSystem(SDL_INIT_AUDIO);
+    }
     return count;
 }
 

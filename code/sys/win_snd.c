@@ -85,7 +85,6 @@ static HWND SNDDMA_Window(void) {
 typedef struct {
     char name[MAX_CVAR_VALUE_STRING];
     GUID guid;
-    qboolean hasGuid;
 } sndDevice_t;
 
 static sndDevice_t sndDevices[SND_MAX_DEVICES];
@@ -97,7 +96,7 @@ static BOOL CALLBACK SND_EnumCallback(LPGUID guid, LPCWSTR description, LPCWSTR 
     (void)module;
     (void)context;
 
-    if (!description || sndDeviceCount >= SND_MAX_DEVICES) {
+    if (!guid || !description || sndDeviceCount >= SND_MAX_DEVICES) {
         return TRUE;
     }
     written = WideCharToMultiByte(CP_UTF8, 0, description, -1, sndDevices[sndDeviceCount].name,
@@ -105,11 +104,7 @@ static BOOL CALLBACK SND_EnumCallback(LPGUID guid, LPCWSTR description, LPCWSTR 
     if (written <= 0 || !sndDevices[sndDeviceCount].name[0]) {
         return TRUE;
     }
-    memset(&sndDevices[sndDeviceCount].guid, 0, sizeof(GUID));
-    sndDevices[sndDeviceCount].hasGuid = guid ? qtrue : qfalse;
-    if (guid) {
-        sndDevices[sndDeviceCount].guid = *guid;
-    }
+    sndDevices[sndDeviceCount].guid = *guid;
     sndDeviceCount++;
     return TRUE;
 }
@@ -121,7 +116,7 @@ static int SND_EnumerateDevices(void) {
 }
 
 int SND_PlaybackDevice(int index, char* name, int size) {
-    int count = SND_EnumerateDevices();
+    int count = index < 0 ? SND_EnumerateDevices() : sndDeviceCount;
 
     if (index < 0 || !name || size <= 0) {
         return count;
@@ -149,14 +144,15 @@ void SND_DeviceList_f(void) {
 }
 
 static LPGUID SND_SelectedDevice(void) {
-    int count = SND_EnumerateDevices();
+    int count;
     int i;
 
     if (!s_device || !s_device->string[0] || !Q_stricmp(s_device->string, "Default")) {
         return NULL;
     }
+    count = SND_EnumerateDevices();
     for (i = 0; i < count; i++) {
-        if (!Q_stricmp(sndDevices[i].name, s_device->string) && sndDevices[i].hasGuid) {
+        if (!Q_stricmp(sndDevices[i].name, s_device->string)) {
             return &sndDevices[i].guid;
         }
     }
