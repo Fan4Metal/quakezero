@@ -443,6 +443,7 @@ void S_Shutdown(void) {
     Cmd_RemoveCommand("s_list");
     Cmd_RemoveCommand("s_stop");
     Cmd_RemoveCommand("s_info");
+    Cmd_RemoveCommand("soundload");
 
     S_CodecShutdown();
 }
