@@ -555,6 +555,7 @@ void CL_WriteAVIVideoFrame(const byte* imageBuffer, int size);
 void CL_WriteAVIAudioFrame(const byte* pcmBuffer, int size);
 qboolean CL_CloseAVI(void);
 qboolean CL_VideoRecording(void);
+qboolean CL_VideoRawFrame(int width, int height);
 void CL_VideoInit(void);
 qboolean CL_DemoWindowOpen(void);
 void CL_DemoWindow_f(void);
