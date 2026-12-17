@@ -1119,7 +1119,7 @@ static void CG_AutoAction(void) {
 }
 
 void CG_DrawActiveFrame(int serverTime, stereoFrame_t stereoView, qboolean demoPlayback) {
-    if (demoPlayback && (serverTime < cg.time || serverTime - cg.time > 1000)) {
+    if (demoPlayback && (serverTime < cg.time || serverTime - cg.time >= 1000)) {
         cg.seekSettling = qtrue;
         cg.joinMenuCloseTime = serverTime;
     }
