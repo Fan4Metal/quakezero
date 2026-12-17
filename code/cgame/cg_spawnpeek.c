@@ -66,6 +66,18 @@ void CG_SpawnPeekInit(void) {
     spe.firstRequestTime = -1000000;
 }
 
+static qboolean SPE_Trainer(void) {
+    return !cg.demoPlayback && (cgs.practice & PRACTICE_SPAWN_TRAINER) ? qtrue : qfalse;
+}
+
+static qboolean SPE_Enabled(void) {
+    return cg_spawnPeek.integer || SPE_Trainer() ? qtrue : qfalse;
+}
+
+static float SPE_Scale(void) {
+    return SPE_Trainer() ? cg_spawnPeekScale.value * 1.2f : cg_spawnPeekScale.value;
+}
+
 static void SPE_ProbColor(float prob, vec4_t color) {
     if (prob > 0.0f) {
         color[0] = 0.15f;
@@ -1139,7 +1151,7 @@ void CG_SpawnPeekFrame(void) {
 
     if (cg.demoPlayback) {
         spe.wasDemo = qtrue;
-        if (!cg_spawnPeek.integer) {
+        if (!SPE_Enabled()) {
             spe.haveGeom = qfalse;
             speDemoLoaded = qfalse;
             Q_strncpyz(speDemoMap, "", sizeof(speDemoMap));
@@ -1161,7 +1173,7 @@ void CG_SpawnPeekFrame(void) {
         spe.haveGeom = qfalse;
     }
 
-    if (!cg_spawnPeek.integer) {
+    if (!SPE_Enabled()) {
         if (spe.requested) {
             trap_SendClientCommand("spawnpeek 0");
             spe.requested = qfalse;
@@ -1242,7 +1254,7 @@ static void SPE_DrawHeat(void) {
             continue;
         }
 
-        radius = 150.0f * cg_spawnPeekScale.value;
+        radius = 150.0f * SPE_Scale();
         cx = spe.spawns[i].origin[0];
         cy = spe.spawns[i].origin[1];
         cz = spe.spawns[i].origin[2] + 1.0f;
@@ -1356,7 +1368,7 @@ void CG_SpawnPeekAddEntities(void) {
     byte ghostRGBA[4];
     byte itemRGBA[4];
     int i;
-    if (!cg_spawnPeek.integer || !spe.haveGeom || !cg.snap) {
+    if (!SPE_Enabled() || !spe.haveGeom || !cg.snap) {
         return;
     }
 
@@ -1392,16 +1404,16 @@ void CG_SpawnPeekAddEntities(void) {
             angles[2] = 0.0f;
 
             SPE_AddModel(speekGhost.legs, speekGhost.legsSkin, speekGhostShader, ghostRGBA, spe.spawns[i].origin,
-                         angles, cg_spawnPeekScale.value, speekGhost.legsFrame);
+                         angles, SPE_Scale(), speekGhost.legsFrame);
             SPE_AddModel(speekGhost.torso, speekGhost.torsoSkin, speekGhostShader, ghostRGBA, spe.spawns[i].origin,
-                         angles, cg_spawnPeekScale.value, speekGhost.torsoFrame);
+                         angles, SPE_Scale(), speekGhost.torsoFrame);
             SPE_AddModel(speekGhost.head, speekGhost.headSkin, speekGhostShader, ghostRGBA, spe.spawns[i].origin,
-                         angles, cg_spawnPeekScale.value, 0);
+                         angles, SPE_Scale(), 0);
 
             VectorCopy(spe.spawns[i].origin, point);
-            point[2] += 4.0f * cg_spawnPeekScale.value;
+            point[2] += 4.0f * SPE_Scale();
             color[3] = 0.70f;
-            SPE_AddSprite(point, color, 5.0f * cg_spawnPeekScale.value);
+            SPE_AddSprite(point, color, 5.0f * SPE_Scale());
         }
     }
 
@@ -1429,7 +1441,7 @@ void CG_SpawnPeekAddEntities(void) {
             itemRGBA[2] = 255;
             itemRGBA[3] = 38;
             SPE_AddModel(cg_items[itemNum].models[0], 0, speekGhostShader, itemRGBA, spe.items[i].origin, angles,
-                         cg_spawnPeekScale.value, 0);
+                         SPE_Scale(), 0);
         }
     }
 
@@ -1497,7 +1509,7 @@ void CG_SpawnPeekDraw2D(void) {
     vec4_t color;
     int i;
 
-    if (!cg_spawnPeek.integer || !spe.haveGeom || !cg.snap) {
+    if (!SPE_Enabled() || !spe.haveGeom || !cg.snap) {
         return;
     }
 
@@ -1510,7 +1522,7 @@ void CG_SpawnPeekDraw2D(void) {
             SPE_ProbColor(spe.prob[i], color);
             Com_sprintf(text, sizeof(text), "%d%%", (int)(spe.prob[i] * 100.0f + 0.5f));
 
-            SPE_DrawWorldLabel(spe.spawns[i].origin, 50.0f * cg_spawnPeekScale.value + 3.0f, text, 0.22f, color);
+            SPE_DrawWorldLabel(spe.spawns[i].origin, 50.0f * SPE_Scale() + 3.0f, text, 0.22f, color);
         }
     }
 
@@ -1528,7 +1540,7 @@ void CG_SpawnPeekDraw2D(void) {
             color[3] = 1.0f;
 
             Com_sprintf(text, sizeof(text), "%d.%d", ms / 1000, (ms % 1000) / 100);
-            SPE_DrawWorldLabel(spe.items[i].origin, 16.0f * cg_spawnPeekScale.value + 6.0f, text, 0.20f, color);
+            SPE_DrawWorldLabel(spe.items[i].origin, 16.0f * SPE_Scale() + 6.0f, text, 0.20f, color);
         }
     }
 

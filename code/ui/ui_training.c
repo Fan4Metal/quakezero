@@ -549,15 +549,8 @@ static void TR_BuildMapList(void) {
 }
 
 static void TR_StartSpawnTrainer(const char* map, int mode) {
-    trap_Cvar_Set("bot_minplayers", "0");
     trap_Cvar_Set("sv_serverType", "0");
-    trap_Cmd_ExecuteText(EXEC_APPEND, va("devmap %s %s\n"
-                                         "wait 2\n"
-                                         "set cg_spawnPeek 1\n"
-                                         "set cg_spawnPeekSpawns 1\n"
-                                         "set cg_spawnPeekItems 1\n"
-                                         "set cg_spawnPeekScale 1.2\n",
-                                         map, mode ? "tdm" : "duel"));
+    trap_Cmd_ExecuteText(EXEC_APPEND, va("devmap %s %s\n", map, mode ? "_spawntdm" : "_spawnduel"));
 }
 
 static void TR_DrawMapPicker(float left, float top, float view, float dt) {
