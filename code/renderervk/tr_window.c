@@ -144,6 +144,15 @@ void R_RegisterWindowCvars( void ) {
 	r_mode = ri.Cvar_Get( "r_mode", "-2", CVAR_ARCHIVE | CVAR_LATCH | CVAR_USERSAVE );
 	r_windowedMode = ri.Cvar_Get( "r_windowedMode", "12", CVAR_ARCHIVE | CVAR_LATCH | CVAR_REPLICATE | CVAR_USERSAVE );
 	r_fullscreen = ri.Cvar_Get( "r_fullscreen", "1", CVAR_ARCHIVE | CVAR_LATCH | CVAR_USERSAVE );
+#ifdef _WIN32
+	{
+		cvar_t *noExclusive = ri.Cvar_Get( "r_vkNoExclusive", "1", CVAR_ARCHIVE | CVAR_LATCH | CVAR_USERSAVE );
+		RI_Cvar_CheckRange( noExclusive, "0", "2", CV_INTEGER );
+		ri.Cvar_SetDescription( noExclusive, "Avoid exclusive Vulkan presentation on Windows when supported. "
+			"0 uses the driver default, 1 applies to borderless only, 2 applies to both fullscreen modes. "
+			"May improve Alt+Tab at the cost of uncapped FPS. Apply with vid_restart fast." );
+	}
+#endif
 	r_noborder = ri.Cvar_Get( "r_noborder", "0", CVAR_ARCHIVE | CVAR_LATCH );
 	r_colorbits = ri.Cvar_Get( "r_colorbits", "32", CVAR_ARCHIVE | CVAR_LATCH | CVAR_USERSAVE );
 	r_depthbits = ri.Cvar_Get( "r_depthbits", "0", CVAR_ARCHIVE | CVAR_LATCH | CVAR_USERSAVE );
