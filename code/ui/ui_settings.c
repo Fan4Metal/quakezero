@@ -1891,11 +1891,26 @@ static int ST_OptionCount(int i) {
     }
 }
 
+static float ST_MenuWidth(int i) {
+    float w = st.selectControl.w;
+    int k;
+
+    if (stCvars[i].widget == ST_AUDIODEVICE) {
+        for (k = 0; k < stAudioDeviceCount; k++) {
+            const char* label = stAudioOptions[k].label;
+
+            w = MAX(w, SM_Advance(FONT_SANS, 15, label, (int)strlen(label)) + 21 + SM_Len(STR_BAR));
+        }
+        w = MIN(w, 3 * st.selectControl.w);
+    }
+    return w;
+}
+
 static void ST_DrawDropdown(void) {
     const stCvar_t* cv = &stCvars[st.select];
     const stOption_t* options = ST_Options(cv);
     float x = st.selectControl.x, y = st.selectControl.y + st.selectControl.h - SM_LenBorder(1.0f);
-    float w = st.selectControl.w;
+    float w = ST_MenuWidth(st.select);
     float cellW, cellH, view;
     int perRow;
     float full = ST_MenuLayout(st.select, w, &cellW, &cellH, &perRow, &view);
@@ -2660,7 +2675,7 @@ static void ST_Wheel(float amount) {
         float cellW, cellH, view;
         int perRow;
 
-        ST_MenuLayout(st.select, st.selectControl.w, &cellW, &cellH, &perRow, &view);
+        ST_MenuLayout(st.select, ST_MenuWidth(st.select), &cellW, &cellH, &perRow, &view);
         st.selectScroll += amount > 0 ? 2 * cellH : -2 * cellH;
         return;
     }
