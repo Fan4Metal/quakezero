@@ -160,6 +160,9 @@ static SDL_AudioDeviceID SND_FindPlaybackDevice(void) {
         }
     }
     SDL_free(devices);
+    if (chosen == SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK) {
+        Com_Printf("Audio device \"%s\" not found. Using the default device.\n", s_device->string);
+    }
     return chosen;
 }
 

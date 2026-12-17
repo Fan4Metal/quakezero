@@ -935,6 +935,7 @@ static const cvarHelp_t cvarHelp[] = {
     {"s_doppler", "moving sounds change their pitch"},
     {"s_hrtf", "3D sound for headphones of any kind; turn it off for speakers, and turn off a headset's virtual surround while it's on"},
     {"s_initsound", "turns sound on"},
+    {"s_device", "Audio output device name. Leave empty to use the system default. Use /s_deviceList to list available devices."},
     {"s_mixahead", "seconds of sound mixed ahead"},
     {"s_mixPreStep", "extra sound mixed ahead each frame, in seconds"},
     {"s_show", "prints the sounds that play"},

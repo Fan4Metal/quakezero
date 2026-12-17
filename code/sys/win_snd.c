@@ -156,6 +156,7 @@ static LPGUID SND_SelectedDevice(void) {
             return &sndDevices[i].guid;
         }
     }
+    Com_Printf("Audio device \"%s\" not found. Using the default device.\n", s_device->string);
     return NULL;
 }
 
@@ -209,8 +210,7 @@ static qboolean SNDDMA_InitDS(void) {
     {
         LPGUID deviceGuid = SND_SelectedDevice();
 
-        Com_Printf("DirectSound device: %s\n",
-                   s_device && s_device->string[0] ? s_device->string : "Default");
+        Com_Printf("DirectSound device: %s\n", deviceGuid ? s_device->string : "Default");
         if (FAILED(IDirectSound_Initialize(pDS, deviceGuid))) {
             if (deviceGuid) {
                 Com_Printf("Could not open the selected audio device, falling back to default.\n");
