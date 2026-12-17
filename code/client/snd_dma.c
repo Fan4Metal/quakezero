@@ -39,6 +39,7 @@ int numLoopChannels;
 
 static int s_soundStarted;
 static qboolean s_soundMuted;
+static qboolean s_deviceFailed;
 
 dma_t dma;
 
@@ -1178,6 +1179,10 @@ void S_FreeOldestSound(void) {
     sfx->soundData = NULL;
 }
 
+qboolean S_Base_Started(void) {
+    return s_soundStarted ? qtrue : qfalse;
+}
+
 qboolean S_Base_ReopenDevice(void) {
     int speed = dma.speed;
     int channels = dma.channels;
@@ -1190,6 +1195,7 @@ qboolean S_Base_ReopenDevice(void) {
     SNDDMA_Shutdown();
     if (!SNDDMA_Init()) {
         s_soundStarted = 0;
+        s_deviceFailed = qtrue;
         return qfalse;
     }
     if (dma.speed != speed || dma.channels != channels || dma.samplebits != samplebits) {
@@ -1201,11 +1207,14 @@ qboolean S_Base_ReopenDevice(void) {
 }
 
 void S_Base_Shutdown(void) {
-    if (!s_soundStarted) {
+    if (!s_soundStarted && !s_deviceFailed) {
         return;
     }
 
-    SNDDMA_Shutdown();
+    if (s_soundStarted) {
+        SNDDMA_Shutdown();
+    }
+    s_deviceFailed = qfalse;
     SND_shutdown();
     S_HrtfShutdown();
 

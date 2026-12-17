@@ -365,17 +365,6 @@ void SNDDMA_BeginPainting(void) {
     HRESULT hresult;
     DWORD dwStatus;
 
-    if (s_device && s_device->modified) {
-        s_device->modified = qfalse;
-        if (dsound_init) {
-            SNDDMA_Shutdown();
-            if (!SNDDMA_Init()) {
-                Com_Printf("Could not switch the audio device; sound is unavailable.\n");
-                return;
-            }
-        }
-    }
-
     if (!pDSBuf) {
         return;
     }

@@ -293,17 +293,6 @@ void SNDDMA_Submit(void) {
 }
 
 void SNDDMA_BeginPainting(void) {
-    if (s_device && s_device->modified) {
-        s_device->modified = qfalse;
-        if (snd_inited) {
-            SNDDMA_Shutdown();
-        }
-        if (!SNDDMA_Init()) {
-            Com_Printf("Could not switch the audio device; sound is unavailable.\n");
-            return;
-        }
-    }
-
     if (sdlPlaybackStream)
         SDL_LockAudioStream(sdlPlaybackStream);
 }

@@ -217,4 +217,5 @@ void S_FreeOldestSound(void);
 qboolean S_Base_Init(soundInterface_t* si);
 void S_Base_KeepSounds(void);
 qboolean S_Base_ReopenDevice(void);
+qboolean S_Base_Started(void);
 void S_Base_ClearBackgroundLoop(void);

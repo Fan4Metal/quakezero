@@ -187,6 +187,39 @@ void S_ForceUnmute(qboolean on) {
     s_forceUnmute = on;
 }
 
+static void S_CheckDevice(void) {
+    char intro[MAX_QPATH];
+    char loop[MAX_QPATH];
+    qboolean started;
+
+    if (!s_device->modified) {
+        return;
+    }
+    s_device->modified = qfalse;
+    if (!si.Update) {
+        return;
+    }
+
+    Q_strncpyz(intro, s_trackIntro, sizeof(intro));
+    Q_strncpyz(loop, s_trackLoop, sizeof(loop));
+
+    started = S_Base_Started();
+    if (S_Base_ReopenDevice()) {
+        if (si.SetMute) {
+            si.SetMute(s_muted->integer ? qtrue : qfalse);
+        }
+        if (intro[0] || loop[0]) {
+            S_StartBackgroundTrack(intro, loop);
+        }
+        return;
+    }
+    if (started && !S_Base_Started()) {
+        Com_Printf("Failed to open an audio device. Sound disabled.\n");
+        return;
+    }
+    Cbuf_AddText("snd_restart\n");
+}
+
 void S_Update(void) {
     qboolean away = (com_unfocused->integer || com_minimized->integer) ? qtrue : qfalse;
     qboolean background;
@@ -203,6 +236,8 @@ void S_Update(void) {
             si.SetMute(background);
         }
     }
+
+    S_CheckDevice();
 
     if (si.Update) {
         si.Update();
@@ -355,6 +390,7 @@ void S_Init(void) {
     Cmd_AddCommand("soundload", S_SoundLoadReport_f);
     Cmd_AddCommand("s_stop", S_StopAllSounds);
 
+    s_device->modified = qfalse;
     if (!S_Base_Init(&si)) {
         Com_Printf("------------------------------------\n");
         return;
@@ -403,6 +439,7 @@ void S_Shutdown(void) {
 
     Cmd_RemoveCommand("play");
     Cmd_RemoveCommand("music");
+    Cmd_RemoveCommand("s_deviceList");
     Cmd_RemoveCommand("s_list");
     Cmd_RemoveCommand("s_stop");
     Cmd_RemoveCommand("s_info");
