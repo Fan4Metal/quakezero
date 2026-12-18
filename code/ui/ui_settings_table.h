@@ -15,7 +15,7 @@ static const stOption_t stOpts_cg_damageplummotion[] = {{"Float Up", "0"}, {"Pop
 static const stOption_t stOpts_cg_autoaction[] = {{"None", "0"}, {"Demo", "1"}, {"Screenshot", "2"}, {"Demo & Screenshot", "3"}};
 static const stOption_t stOpts_cl_demorecordmessage[] = {{"Off", "0"}, {"Full", "1"}, {"Short", "2"}};
 static const stOption_t stOpts_cg_teammatenames[] = {{"None", "0"}, {"Targeted", "1"}, {"Always", "2"}};
-static const stOption_t stOpts_cg_hudfiles[] = {{"Normal", "ui/hud.txt"}, {"Small", "ui/hud2.txt"}, {"Large", "ui/hud3.txt"}};
+static const stOption_t stOpts_cg_hudfiles[] = {{"Quake Zero", "ui/hudqz.txt"}, {"Normal", "ui/hud.txt"}, {"Small", "ui/hud2.txt"}, {"Large", "ui/hud3.txt"}};
 static const stOption_t stOpts_cg_leveltimerdirection[] = {{"Up", "0"}, {"Down", "1"}};
 static const stOption_t stOpts_cg_weaponbar[] = {{"None", "0"}, {"Left", "1"}, {"Right", "2"}, {"Centered", "3"}, {"Classic", "4"}};
 static const stOption_t stOpts_cg_drawfullweaponbar[] = {{"In Inventory", "0"}, {"All Available", "1"}};
@@ -215,7 +215,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_GAME, "Outline", "cg_damageplumoutline", ST_RANGE, 0.0f, 4.0f, 1.0f, NULL, 0, "An edge around each number, in screen pixels, so numbers read on bright walls. 0 is none. Above 0, Outline Color appears below.", 1},
     {ST_TAB_GAME, "Outline Color", "cg_damageplumoutlinecolor", ST_RGB, 0.0f, 0.0f, 0.0f, NULL, 0, "The color of the outline. Black reads best on most maps.", 1, ST_ONLY_PLUMOUTLINE},
     {ST_TAB_HUD, "HUD", NULL, ST_HEADING, 0.0f, 0.0f, 0.0f, NULL, 0, NULL, -1},
-    {ST_TAB_HUD, "HUD Style", "cg_hudfiles", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_cg_hudfiles, 3, "Choose between small, medium and large sized HUD icons.", 0},
+    {ST_TAB_HUD, "HUD Style", "cg_hudfiles", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_cg_hudfiles, 4, "Choose the Quake Zero HUD, or Quake Live's with small, medium or large icons.", 0},
     {ST_TAB_HUD, "Level Timer Direction", "cg_leveltimerdirection", ST_SELECT, 0.0f, 1.0f, 0.0f, stOpts_cg_leveltimerdirection, 2, "Direction in which the match timer counts.", 0},
     {ST_TAB_HUD, "Weapon Bar", "cg_weaponbar", ST_SELECT, 0.0f, 4.0f, 0.0f, stOpts_cg_weaponbar, 5, "Position your weaponbar to the left, right, center or use the classical Q3 bar.", 0},
     {ST_TAB_HUD, "Weapon Bar Items", "cg_drawfullweaponbar", ST_SELECT, 0.0f, 1.0f, 0.0f, stOpts_cg_drawfullweaponbar, 2, "List on your weapon bar all weapons in the map or all on hand in inventory.", 0},

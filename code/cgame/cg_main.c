@@ -247,6 +247,7 @@ vmCvar_t cg_drawTeamOverlay;
 vmCvar_t cg_teamChatsOnly;
 
 vmCvar_t cg_hudFiles;
+vmCvar_t cg_hudDefault;
 vmCvar_t cg_scorePlum;
 vmCvar_t cg_pmove_msec;
 vmCvar_t cg_cameraMode;
@@ -721,7 +722,8 @@ static cvarTable_t cvarTable[] = {
     {&cg_recordSPDemoName, "ui_recordSPDemoName", "", 0},
     {&ui_singlePlayerActive, "ui_singlePlayerActive", "0", CVAR_USERINFO},
     {&cg_obeliskRespawnDelay, "g_obeliskRespawnDelay", "10", 0},
-    {&cg_hudFiles, "cg_hudFiles", "ui/hud.txt", CVAR_USERSAVE | CVAR_REPLICATE},
+    {&cg_hudFiles, "cg_hudFiles", "ui/hudqz.txt", CVAR_USERSAVE | CVAR_REPLICATE},
+    {&cg_hudDefault, "cg_hudDefault", "0", CVAR_USERSAVE | CVAR_ARCHIVE},
 
     {&cg_cameraOrbit, "cg_cameraOrbit", "0", CVAR_CHEAT},
     {&cg_cameraOrbitDelay, "cg_cameraOrbitDelay", "50", CVAR_CHEAT},
@@ -1152,7 +1154,7 @@ void CG_UpdateCvars(void) {
         }
         if (cg_hudFilesModCount != cg_hudFiles.modificationCount) {
             cg_hudFilesModCount = cg_hudFiles.modificationCount;
-            if (Q_stricmp(cg_hudFiles.string[0] ? cg_hudFiles.string : "ui/hud.txt", cg_hudListFile)) {
+            if (Q_stricmp(cg_hudFiles.string[0] ? cg_hudFiles.string : "ui/hudqz.txt", cg_hudListFile)) {
                 CG_LoadHud_f();
             }
         }
@@ -3468,10 +3470,23 @@ void CG_LoadHudMenu(void) {
 
     Menu_Reset();
 
+    trap_Cvar_VariableStringBuffer("cg_hudDefault", buff, sizeof(buff));
+    if (atoi(buff) < 1) {
+        trap_Cvar_VariableStringBuffer("cg_hudFiles", buff, sizeof(buff));
+        if (!buff[0] || !Q_stricmp(buff, "ui/hud.txt")) {
+            trap_Cvar_Set("cg_hudFiles", "ui/hudqz.txt");
+            trap_Cvar_VariableStringBuffer("cg_weaponBar", buff, sizeof(buff));
+            if (!buff[0] || atoi(buff) == 3) {
+                trap_Cvar_Set("cg_weaponBar", "1");
+            }
+        }
+        trap_Cvar_Set("cg_hudDefault", "1");
+    }
+
     trap_Cvar_VariableStringBuffer("cg_hudFiles", buff, sizeof(buff));
     hudSet = buff;
     if (hudSet[0] == '\0') {
-        hudSet = "ui/hud.txt";
+        hudSet = "ui/hudqz.txt";
     }
 
     CG_LoadMenus(hudSet);
