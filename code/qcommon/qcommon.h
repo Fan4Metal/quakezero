@@ -456,6 +456,7 @@ fileHandle_t FS_FCreateOpenPipeFile(const char* filename);
 fileHandle_t FS_SV_FOpenFileWrite(const char* filename);
 long FS_SV_FOpenFileRead(const char* filename, fileHandle_t* fp);
 void FS_SV_Rename(const char* from, const char* to, qboolean safe);
+void FS_MarkDownloaded(const char* name);
 long FS_FOpenFileRead(const char* qpath, fileHandle_t* file, qboolean uniqueFILE);
 
 int FS_FileIsInPAK(const char* filename, int* pChecksum);
@@ -469,6 +470,7 @@ void FS_FCloseFile(fileHandle_t f);
 
 long FS_ReadFileDir(const char* qpath, void* searchPath, qboolean unpure, void** buffer);
 long FS_ReadFile(const char* qpath, void** buffer);
+long FS_ReadScriptFile(const char* qpath, void** buffer);
 
 void FS_ForceFlush(fileHandle_t f);
 

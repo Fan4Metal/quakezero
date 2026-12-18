@@ -529,6 +529,7 @@ void CL_ParseDownload(msg_t* msg) {
             clc.download = 0;
 
             FS_SV_Rename(clc.downloadTempName, clc.downloadName, qfalse);
+            FS_MarkDownloaded(clc.downloadName);
         }
 
         CL_WritePacket();
