@@ -1004,6 +1004,7 @@ static const cvarHelp_t cvarHelp[] = {
     {"r_displayRefresh", "refresh rate in fullscreen, in hertz; 0 for the default"},
     {"r_swapInterval", "waits for vertical sync"},
     {"r_centerWindow", "centres the window on the screen"},
+    {"r_monitor", "monitor to play on: 0 uses the one the window is on, 1 or more picks one by its number in " HC("monitorlist")},
     {"r_gamma", "brightness"},
     {"r_ignorehwgamma", "doesn't use the video card's gamma"},
     {"r_overBrightBits", "overbright bits of the screen; more is brighter"},
