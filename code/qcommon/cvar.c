@@ -301,6 +301,13 @@ cvar_t* Cvar_Get(const char* var_name, const char* var_value, int flags) {
                 flags &= ~CVAR_VM_CREATED;
         }
 
+        if (var->flags & CVAR_SERVER_CREATED) {
+            if (!(flags & CVAR_SERVER_CREATED))
+                var->flags &= ~CVAR_SERVER_CREATED;
+        } else {
+            flags &= ~CVAR_SERVER_CREATED;
+        }
+
         if (var->flags & CVAR_USER_CREATED) {
             var->flags &= ~CVAR_USER_CREATED;
             Z_Free(var->resetString);
@@ -804,6 +811,7 @@ void Cvar_Set_f(void) {
     if (!v) {
         return;
     }
+    v->flags &= ~CVAR_SERVER_CREATED;
     if (cmd[3] == 'a') {
         if (!(v->flags & CVAR_ARCHIVE)) {
             v->flags |= CVAR_ARCHIVE;
