@@ -320,7 +320,7 @@ int Cmd_ArgOffset(int arg);
 int Cmd_ArgIndexFromOffset(int offset);
 qboolean Cmd_ArgQuoted(int arg);
 
-typedef void (QDECL* printf_t)(const char* fmt, ...);
+typedef void (QDECL* printf_t)(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
 typedef void (*helpSearchCallback_t)(const char* name, const char* help, const char* pattern, qboolean isCvar);
 void Cmd_SetHelp(const char* cmd_name, const char* help);
 qboolean Cmd_GetHelp(const char* cmd_name, const char** name, const char** help, qboolean* fromModule);
