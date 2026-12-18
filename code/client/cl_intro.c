@@ -73,12 +73,26 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define INTRO_ARC0 2.46f
 #define INTRO_MV0 2.94f
 #define INTRO_MV1 3.64f
-#define INTRO_OUT0 4.52f
-#define INTRO_OUT1 4.84f
-#define INTRO_BG0 4.84f
-#define INTRO_END 5.14f
+#define INTRO_HAT0 2.74f
+#define INTRO_HAT1 2.9f
+#define INTRO_VER0 3.68f
+#define INTRO_VER1 4.34f
+#define INTRO_OUT0 5.06f
+#define INTRO_OUT1 5.38f
+#define INTRO_BG0 5.38f
+#define INTRO_END 5.68f
+#define INTRO_HAT_SIZE 0.6f
+#define INTRO_HAT_TILT -0.46f
+#define INTRO_VER_SIZE 74.0f
+#define INTRO_VER_CAP 0.703f
+#define INTRO_VER_COL 0.66f
+#define INTRO_VER_DOT 0.295f
+#define INTRO_VER_GAP 30.0f
+#define INTRO_VER_FROM "3.1.5"
 #define INTRO_WARM_FRAMES 12
 #define INTRO_WARM_MS 40
+
+#define INTRO_SNOW 90
 
 #define INTRO_MAX_VERTS 3072
 #define INTRO_MAX_POLY 192
@@ -91,8 +105,14 @@ typedef struct {
 
 typedef enum { INTRO_IDLE, INTRO_RUNNING, INTRO_DONE } introState_t;
 
+typedef struct {
+    float x, y, z, r, vx, vy, phase, flutter, amp, rest, melt, sx;
+    int on;
+} introFlake_t;
+
 static const char introName[] = "QUAKEZERO";
 static const float introGlyphX[] = {0.0f, 85.4f, 159.02f, 234.445f, 307.305f, 401.995f, 466.305f, 530.995f, 599.295f};
+static const float introDigitW[] = {0.66f, 0.367f, 0.553f, 0.55f, 0.604f, 0.553f, 0.568f, 0.525f, 0.555f, 0.568f};
 static const float introBlue[3] = {64.0f / 255.0f, 115.0f / 255.0f, 1.0f};
 static const float introWhite[3] = {1.0f, 1.0f, 1.0f};
 static const float introFistY[] = {0.108f, 0.243f, 0.54f, 0.838f, 1.0f, 1.027f, 1.027f, 1.027f, 1.0f};
@@ -109,13 +129,17 @@ static struct {
     int last;
     int warm;
     int swallowKey;
-    qhandle_t tile, arc, nail, line, fist;
+    qhandle_t tile, arc, nail, line, fist, hat;
     qhandle_t wreath[INTRO_G_N];
     int font;
     float scale, ox, oy;
     qhandle_t batch;
     int numVerts;
     polyVert_t verts[INTRO_MAX_VERTS];
+    qboolean christmas;
+    introFlake_t snow[INTRO_SNOW];
+    float snowLast;
+    unsigned snowSeed;
     char held[MAX_STRING_CHARS];
 } intro = {INTRO_IDLE, 0.0f, 0, 0, -1};
 
@@ -597,20 +621,176 @@ static void Intro_Medal(float t, float mx, float my, float cx, float cy, float s
     Intro_Flush();
 }
 
-static void Intro_Text(float x0) {
-    float base = INTRO_H * 0.5f + INTRO_CAPH * INTRO_TK * 0.5f;
+static qboolean Intro_Christmas(void) {
+    qtime_t now;
+
+    Com_RealTime(&now);
+    return (now.tm_mon == 11 && now.tm_mday >= 13) || (now.tm_mon == 0 && now.tm_mday <= 6);
+}
+
+static void Intro_Pixel(float x, float y, const float* c, float alpha) {
+    polyVert_t* p = &intro.verts[intro.numVerts++];
+
+    VectorSet(p->xyz, x, y, 0.0f);
+    p->st[0] = p->st[1] = 0.0f;
+    p->modulate[0] = Intro_Byte(c[0]);
+    p->modulate[1] = Intro_Byte(c[1]);
+    p->modulate[2] = Intro_Byte(c[2]);
+    p->modulate[3] = Intro_Byte(alpha);
+}
+
+static void Intro_Flake(float x, float y, float r, const float* c, float alpha) {
+    const int steps = 10;
+    int i;
+
+    if (intro.numVerts + steps * 3 > INTRO_MAX_VERTS) {
+        Intro_Flush();
+    }
+    for (i = 0; i < steps; i++) {
+        float a0 = 2.0f * M_PI * i / steps, a1 = 2.0f * M_PI * (i + 1) / steps;
+
+        Intro_Pixel(x, y, c, alpha);
+        Intro_Pixel(x + cosf(a0) * r, y + sinf(a0) * r, c, 0.0f);
+        Intro_Pixel(x + cosf(a1) * r, y + sinf(a1) * r, c, 0.0f);
+    }
+}
+
+static float Intro_Random(void) {
+    intro.snowSeed = intro.snowSeed * 1664525u + 1013904223u;
+    return (float)(intro.snowSeed >> 8) / 16777216.0f;
+}
+
+static void Intro_Seed(introFlake_t* f, int slot, float vw, float vh, float u, qboolean anywhere) {
+    f->z = (slot + Intro_Random()) / INTRO_SNOW;
+    f->r = (1.6f + 4.4f * f->z * f->z + Intro_Random()) * u;
+    f->x = -60.0f * u + Intro_Random() * (vw + 120.0f * u);
+    f->y = anywhere ? Intro_Random() * vh : -10.0f * u - Intro_Random() * 80.0f * u;
+    f->vx = 0.0f;
+    f->vy = (30.0f + 80.0f * f->z) * u;
+    f->phase = Intro_Random() * 2.0f * M_PI;
+    f->flutter = 0.8f + Intro_Random() * 1.6f;
+    f->amp = (3.0f + 10.0f * f->z) * u;
+    f->rest = f->sx = 0.0f;
+    f->melt = 2.5f + Intro_Random() * 3.0f;
+    f->on = -1;
+}
+
+static void Intro_Snow(float t, float vw, float vh, float tx, float ty, float ts) {
+    float u = vh / INTRO_H, dt = t - intro.snowLast;
+    int i;
+
+    if (intro.snowLast < 0.0f || dt < 0.0f || intro.snow[0].r <= 0.0f) {
+        intro.snowSeed = (unsigned)Sys_Milliseconds() | 1u;
+        for (i = 0; i < INTRO_SNOW; i++) {
+            Intro_Seed(&intro.snow[i], i, vw, vh, u, qtrue);
+        }
+        dt = 0.0f;
+    }
+    intro.snowLast = t;
+    dt = MIN(dt, 0.05f);
+    for (i = 0; i < INTRO_SNOW; i++) {
+        introFlake_t* f = &intro.snow[i];
+        float alpha = 0.3f + 0.65f * f->z, gust = sinf(t * 0.19f + 1.1f), wind, fall, oldy;
+
+        if (f->on >= 0) {
+            f->rest += dt;
+            alpha *= Intro_Clamp(1.0f - (f->rest - f->melt) / 1.2f);
+            if (f->rest > f->melt + 1.2f) {
+                Intro_Seed(f, i, vw, vh, u, qfalse);
+                continue;
+            }
+            Intro_Flake(tx + f->sx, ty - f->r * 0.35f, f->r, introWhite, alpha);
+            continue;
+        }
+        gust = gust > 0.0f ? gust * gust * gust * 50.0f : 0.0f;
+        wind = (14.0f * sinf(t * 0.11f + 0.7f) + 9.0f * sinf(t * 0.31f + f->y * 0.003f / u) + gust) * u * (0.35f + 0.65f * f->z);
+        fall = (30.0f + 80.0f * f->z) * u + 8.0f * f->r;
+        f->vx += (wind - f->vx) * (0.8f + 2.2f * (1.0f - f->z)) * dt;
+        f->vy += (fall - f->vy) * 1.5f * dt;
+        f->phase += f->flutter * dt;
+        oldy = f->y;
+        f->x += (f->vx + f->amp * f->flutter * cosf(f->phase)) * dt;
+        f->y += (f->vy + 0.35f * f->amp * f->flutter * sinf(f->phase * 1.7f)) * dt;
+        if (f->z > 0.25f && f->z < 0.85f && f->x > tx + ts * 0.12f && f->x < tx + ts * 0.88f && oldy < ty && f->y >= ty) {
+            f->on = 0;
+            f->sx = f->x - tx;
+            f->rest = 0.0f;
+            continue;
+        }
+        if (f->y > vh + 20.0f * u || f->x < -80.0f * u || f->x > vw + 80.0f * u) {
+            Intro_Seed(f, i, vw, vh, u, qfalse);
+            continue;
+        }
+        Intro_Flake(f->x, f->y, f->r, introWhite, alpha);
+    }
+}
+
+static void Intro_Decorate(float t, float vw, float vh, float tx, float ty, float ts) {
+    Intro_Begin(intro.line);
+    Intro_Snow(t, vw, vh, tx, ty, ts);
+    Intro_Flush();
+}
+
+static void Intro_Letter(float x, float y, float size, const float* c, char letter) {
     char ch[2];
+
+    ch[0] = letter;
+    ch[1] = '\0';
+    Intro_Color(c[0], c[1], c[2], 1.0f);
+    re.Font_DrawString((int)floorf(x + 0.5f), (int)floorf(y + 0.5f), ch, intro.font, size * intro.scale, 0, NULL, 0);
+}
+
+static float Intro_Block(void) {
+    return (INTRO_H - INTRO_CAPH * INTRO_TK - INTRO_VER_GAP - INTRO_VER_SIZE * INTRO_VER_CAP) * 0.5f;
+}
+
+static void Intro_Text(float x0) {
+    static const float color[3] = {0.949f, 0.949f, 0.949f};
+    float y = intro.oy + intro.scale * (Intro_Block() + INTRO_CAPH * INTRO_TK);
     int n;
 
-    ch[1] = '\0';
-    Intro_Color(0.949f, 0.949f, 0.949f, 1.0f);
     for (n = 0; n < (int)ARRAY_LEN(introGlyphX); n++) {
-        float x = intro.ox + intro.scale * (x0 + introGlyphX[n] * INTRO_TK), y = intro.oy + intro.scale * base;
-
-        ch[0] = introName[n];
-        re.Font_DrawString((int)floorf(x + 0.5f), (int)floorf(y + 0.5f), ch, intro.font, INTRO_SIZE * INTRO_TK * intro.scale,
-                           0, NULL, 0);
+        Intro_Letter(intro.ox + intro.scale * (x0 + introGlyphX[n] * INTRO_TK), y, INTRO_SIZE * INTRO_TK, color, introName[n]);
     }
+}
+
+static void Intro_Version(float t, float x0) {
+    const char* to = PRODUCT_VERSION;
+    const char* from = INTRO_VER_FROM;
+    float top = Intro_Block() + INTRO_CAPH * INTRO_TK + INTRO_VER_GAP, base = top + INTRO_VER_SIZE * INTRO_VER_CAP;
+    float line = INTRO_VER_SIZE * 1.15f, x = x0, px, py, wide;
+    int i, n = 0;
+
+    for (i = 0; to[i] && to[i] != '-' && to[i] != '+'; i++) {
+        float late = n * 0.09f, at, part;
+        int last, digit, k;
+
+        if (to[i] < '0' || to[i] > '9') {
+            Intro_Point(x, base, &px, &py);
+            Intro_Letter(px, py, INTRO_VER_SIZE, introBlue, to[i]);
+            x += INTRO_VER_DOT * INTRO_VER_SIZE;
+            continue;
+        }
+        last = i < (int)strlen(from) && from[i] >= '0' && from[i] <= '9' ? from[i] - '0' : 0;
+        at = last + (to[i] - '0' - last + 10) % 10 * Intro_EaseInOut(Intro_Span(t, INTRO_VER0 + late, INTRO_VER1 - 0.18f + late));
+        part = at - floorf(at);
+        for (k = 0; k < 2; k++) {
+            if (k && part <= 0.0f) {
+                break;
+            }
+            digit = ((int)floorf(at) + k) % 10;
+            Intro_Point(x + (INTRO_VER_COL - introDigitW[digit]) * 0.5f * INTRO_VER_SIZE, base + (k - part) * line, &px, &py);
+            Intro_Letter(px, py, INTRO_VER_SIZE, introBlue, '0' + digit);
+        }
+        x += INTRO_VER_COL * INTRO_VER_SIZE;
+        n++;
+    }
+    Intro_Color(0.0f, 0.0f, 0.0f, 1.0f);
+    Intro_Point(x0, top - 2.0f - line, &px, &py);
+    wide = (x - x0) * intro.scale;
+    re.DrawStretchPic(px, py, wide, line * intro.scale, 0.0f, 0.0f, 0.0f, 0.0f, cls.whiteShader);
+    Intro_Point(x0, base + 2.0f, &px, &py);
+    re.DrawStretchPic(px, py, wide, line * intro.scale, 0.0f, 0.0f, 0.0f, 0.0f, cls.whiteShader);
 }
 
 static void Intro_Logo(float t, float x, float y, float s) {
@@ -644,6 +824,36 @@ static void Intro_Logo(float t, float x, float y, float s) {
     Intro_Medal(t, x + s * 0.5f, y + s * 0.5f, cx, cy, s, 1.0f);
 }
 
+static void Intro_Hat(float t, float x, float y, float s) {
+    float drop = 1.0f - Intro_EaseIn(Intro_Span(t, INTRO_HAT0, INTRO_HAT1)), late = t - INTRO_HAT1, w = s * INTRO_HAT_SIZE * 0.5f * intro.scale;
+    float tilt = INTRO_HAT_TILT, cx, cy, ca, sa;
+    static const float corner[6][2] = {{-1.0f, -1.0f}, {1.0f, -1.0f}, {1.0f, 1.0f}, {-1.0f, -1.0f}, {1.0f, 1.0f}, {-1.0f, 1.0f}};
+    int i;
+
+    if (t < INTRO_HAT0) {
+        return;
+    }
+    if (late > 0.0f) {
+        float back = t - 0.05f;
+
+        tilt += 0.3f * expf(-7.0f * late) * sinf(19.0f * late);
+        tilt += 0.075f * (Intro_EaseInOut(Intro_Span(back + 0.01f, INTRO_MV0, INTRO_MV1)) - Intro_EaseInOut(Intro_Span(back - 0.01f, INTRO_MV0, INTRO_MV1))) / 0.02f;
+    }
+    Intro_Point(x + s * 0.045f, y - s * 0.05f - drop * INTRO_H, &cx, &cy);
+    ca = cosf(tilt);
+    sa = sinf(tilt);
+    Intro_Begin(intro.hat);
+    for (i = 0; i < 6; i++) {
+        polyVert_t* v = &intro.verts[intro.numVerts];
+        float px = corner[i][0] * w, py = corner[i][1] * w;
+
+        Intro_Pixel(cx + px * ca - py * sa, cy + px * sa + py * ca, introWhite, 1.0f);
+        v->st[0] = 0.5f - corner[i][0] * 0.5f;
+        v->st[1] = 0.5f + corner[i][1] * 0.5f;
+    }
+    Intro_Flush();
+}
+
 static void Intro_Render(float t) {
     float vw = cls.glconfig.vidWidth, vh = cls.glconfig.vidHeight;
     float fade = 1.0f - Intro_EaseIn(Intro_Span(t, INTRO_OUT0, INTRO_OUT1));
@@ -669,12 +879,22 @@ static void Intro_Render(float t) {
         tx = Intro_Snap(Intro_Lerp(startX + s - INTRO_TEXTW * INTRO_TK, finalX + s + INTRO_GAP * INTRO_TK, m), intro.ox);
 
         if (m > 0.0f) {
+            Intro_Version(t, tx);
             Intro_Text(tx);
             Intro_Point(x + s, 0.0f, &edge, &dummy);
             Intro_Color(0.0f, 0.0f, 0.0f, 1.0f);
             re.DrawStretchPic(0.0f, 0.0f, edge, vh, 0.0f, 0.0f, 0.0f, 0.0f, cls.whiteShader);
         }
+        if (intro.christmas) {
+            float lx, ly;
+
+            Intro_Point(x, y, &lx, &ly);
+            Intro_Decorate(t, vw, vh, lx, ly, s * intro.scale);
+        }
         Intro_Logo(t, x, y, s);
+        if (intro.christmas) {
+            Intro_Hat(t, x, y, s);
+        }
         Intro_Flush();
         if (vis < 1.0f) {
             Intro_Color(0.0f, 0.0f, 0.0f, 1.0f - vis);
@@ -697,12 +917,13 @@ static qboolean Intro_Register(void) {
         }
     }
     intro.fist = re.RegisterShader("gfx/intro/gauntlet/fist");
+    intro.hat = re.RegisterShader("gfx/intro/hat");
     intro.tile = re.RegisterShader("gfx/intro/tile");
     intro.line = re.RegisterShader("gfx/intro/line");
     intro.arc = re.RegisterShader("gfx/intro/arc");
     intro.nail = re.RegisterShader("gfx/intro/nail");
     intro.font = re.Font_Register("Outfit-SemiBold");
-    return intro.tile && intro.arc && intro.nail && intro.line && intro.fist && intro.font >= 0;
+    return intro.tile && intro.arc && intro.nail && intro.line && intro.fist && intro.hat && intro.font >= 0;
 }
 
 static void Intro_Start(void) {
@@ -718,6 +939,8 @@ static void Intro_Start(void) {
     intro.time = 0.0f;
     intro.last = cls.realtime;
     intro.warm = INTRO_WARM_FRAMES;
+    intro.christmas = Intro_Christmas();
+    intro.snowLast = -1.0f;
 }
 
 static void Intro_Release(void) {
