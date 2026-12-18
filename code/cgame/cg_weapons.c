@@ -1864,10 +1864,6 @@ void CG_DrawWeaponBar(void) {
     vec4_t colorNormal = { 1.0f, 1.0f, 1.0f, 1.0f };
     vec4_t colorLow    = { 1.0f, 0.8f, 0.2f, 1.0f };
     vec4_t colorEmpty   = { 1.0f, 0.0f, 0.0f, 0.8f };
-    const vec4_t boxBack = { 0.07f, 0.07f, 0.07f, 0.5f };
-    const vec4_t boxSelected = { 0.15f, 0.15f, 0.15f, 0.7f };
-    const vec4_t boxEdge = { 1.0f, 1.0f, 1.0f, 1.0f };
-    qboolean boxed = !Q_stricmp(cg_hudListFile, "ui/hudqz.txt") ? qtrue : qfalse;
 
     if (cg.predictedPlayerState.stats[STAT_HEALTH] <= 0) {
         return;
@@ -1919,9 +1915,6 @@ void CG_DrawWeaponBar(void) {
     } else {
         x = 320.0f - (float)count * 55.0f * 0.5f;
         y = isSpectating ? 452.0f : 413.0f;
-        if (boxed) {
-            y = 388.0f;
-        }
         xStep = 55.0f;
         yStep = 0.0f;
         ammoOffset = 20;
@@ -1959,20 +1952,7 @@ void CG_DrawWeaponBar(void) {
             }
         }
 
-        if (boxed) {
-            float bx = x - 4.0f;
-
-            if (!isSpectating && cg_weaponBar.integer == 2) {
-                bx = x - 33.0f;
-            } else if (!isSpectating && cg_weaponBar.integer == 1) {
-                bx = x - 1.0f;
-            }
-
-            CG_FillRect(bx, y - 2.0f, 52.0f, 20.0f, i == selectedWeapon ? boxSelected : boxBack);
-            if (i == selectedWeapon) {
-                CG_FillRect(bx, y - 2.0f, 2.0f, 20.0f, boxEdge);
-            }
-        } else if (i == selectedWeapon) {
+        if (i == selectedWeapon) {
             if (cg_weaponBar.integer == 2) {
                 CG_DrawPic(x - 33.0f, y - 2.0f, 52.0f, 20.0f,
                            cgs.media.weaponBarHighlightShader);

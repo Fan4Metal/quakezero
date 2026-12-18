@@ -1,3 +1,0 @@
-{
-	loadMenu { "ui/hudqz.menu" }
-}

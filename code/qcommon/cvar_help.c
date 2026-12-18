@@ -198,11 +198,9 @@ static const cvarHelp_t cvarHelp[] = {
     {"cg_draw3dIcons", "draws 3D models instead of flat icons in the HUD"},
     {"cg_drawIcons", "draws the HUD's icons"},
     {"cg_hudFiles", "file with the list of HUD menus\n"
-                    HV("ui/hudqz.txt") "Quake Zero (default): the weapon bar in boxes\n"
                     HV("ui/hud.txt") "Normal\n"
                     HV("ui/hud2.txt") "Small\n"
                     HV("ui/hud3.txt") "Large"},
-    {"cg_hudDefault", "set by the game: 1 once this config moved from the old default HUD to the Quake Zero one"},
     {"cg_drawFPS", "shows the frame rate: 1 the frame rate, 2 also the 1% and 0.1% lows of play (menus and loading do not count)"},
     {"com_lowsReport", "read-only: the 1% and 0.1% low frame rates that cg_drawFPS 2 shows"},
     {"cg_drawSnapshot", "shows the number of the current snapshot"},

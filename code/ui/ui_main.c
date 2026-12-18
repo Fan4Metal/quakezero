@@ -5743,7 +5743,7 @@ static cvarTable_t cvarTable[] = {
     {&ui_smallFont, "ui_smallFont", "0.25", CVAR_REPLICATE | CVAR_ARCHIVE},
     {&ui_bigFont, "ui_bigFont", "0.4", CVAR_REPLICATE | CVAR_ARCHIVE},
     {&ui_findPlayer, "ui_findPlayer", "Sarge", CVAR_ARCHIVE},
-    {&ui_hudFiles, "cg_hudFiles", "ui/hudqz.txt", CVAR_ARCHIVE},
+    {&ui_hudFiles, "cg_hudFiles", "ui/hud.txt", CVAR_ARCHIVE},
     {&ui_recordSPDemo, "ui_recordSPDemo", "0", CVAR_ARCHIVE},
     {&ui_realWarmUp, "g_warmup", "10", CVAR_ARCHIVE},
     {&ui_realCaptureLimit, "capturelimit", "8", CVAR_NORESTART | CVAR_SERVERINFO | CVAR_ARCHIVE},
