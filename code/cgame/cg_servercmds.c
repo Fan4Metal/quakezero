@@ -1683,14 +1683,20 @@ static void CG_ServerCommand(void) {
 
     if (!strcmp(cmd, "screenshot")) {
         if (!cg.demoPlayback) {
-            trap_SendConsoleCommand(va("screenshotncJPEG \"%s\"\n", CG_Argv(1)));
+            char name[MAX_QPATH];
+
+            CG_SafeFileName(CG_Argv(1), name, sizeof(name), qfalse);
+            trap_SendConsoleCommand(name[0] ? va("screenshotncJPEG \"%s\"\n", name) : "screenshotncJPEG\n");
             CG_QueueSaveNotice("Screenshot Saved\n");
         }
         return;
     }
     if (!strcmp(cmd, "record")) {
         if (!cg.demoPlayback) {
-            trap_SendConsoleCommand(va("record \"%s\"\n", CG_Argv(1)));
+            char name[MAX_QPATH];
+
+            CG_SafeFileName(CG_Argv(1), name, sizeof(name), qfalse);
+            trap_SendConsoleCommand(name[0] ? va("record \"%s\"\n", name) : "record\n");
         }
         return;
     }

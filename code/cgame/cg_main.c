@@ -1479,6 +1479,24 @@ const char* CG_Argv(int arg) {
     return buffer;
 }
 
+void CG_SafeFileName(const char* in, char* out, int size, qboolean folders) {
+    int n = 0;
+
+    for (; *in && n < size - 1; in++) {
+        char c = *in;
+        char last = n ? out[n - 1] : '/';
+
+        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_' ||
+            (c == '.' && last != '.' && last != '/') || (c == '/' && folders && last != '/' && last != '.')) {
+            out[n++] = c;
+        }
+    }
+    while (n && (out[n - 1] == '.' || out[n - 1] == '/')) {
+        n--;
+    }
+    out[n] = '\0';
+}
+
 static const char* CG_AnnouncerSound(const char* name) {
     const char* voice;
     const char* path;

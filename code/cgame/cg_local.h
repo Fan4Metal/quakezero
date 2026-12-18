@@ -1887,6 +1887,7 @@ extern vmCvar_t cg_damageReport;
 
 const char* CG_ConfigString(int index);
 const char* CG_Argv(int arg);
+void CG_SafeFileName(const char* in, char* out, int size, qboolean folders);
 
 void QDECL CG_Printf(const char* msg, ...) __attribute__((format(printf, 1, 2)));
 void QDECL CG_Error(const char* msg, ...) __attribute__((noreturn, format(printf, 1, 2)));
