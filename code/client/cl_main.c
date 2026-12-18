@@ -3817,6 +3817,12 @@ void CL_InitRef(void) {
         }
     }
 
+    if (Q_stricmp(cl_renderer->string, "opengl1") && Q_stricmp(cl_renderer->string, "opengl2") &&
+        Q_stricmp(cl_renderer->string, "vulkan")) {
+        Com_Printf("cl_renderer: unknown renderer \"%s\", using %s\n", cl_renderer->string, cl_renderer->resetString);
+        Cvar_ForceReset("cl_renderer");
+    }
+
     rendererLib = NULL;
 
     if (Q_stristr(Sys_BinaryName(), "-vulkan") || getenv("QUAKEZERO_VULKAN")) {
