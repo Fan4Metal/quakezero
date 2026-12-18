@@ -872,6 +872,19 @@ void CG_SetConfigValues(void) {
     CG_UpdateDisableLoadout(atoi(Info_ValueForKey(CG_ConfigString(CS_SERVERINFO), "g_loadout")));
 }
 
+static void CG_CopyPart(char* out, int size, const char* start, const char* end) {
+    int len = (int)(end - start);
+
+    if (len < 0) {
+        len = 0;
+    }
+    if (len >= size) {
+        len = size - 1;
+    }
+    memcpy(out, start, len);
+    out[len] = 0;
+}
+
 void CG_ShaderStateChanged(void) {
     char originalShader[MAX_QPATH];
     char newShader[MAX_QPATH];
@@ -883,21 +896,18 @@ void CG_ShaderStateChanged(void) {
     while (o && *o) {
         n = strstr(o, "=");
         if (n && *n) {
-            strncpy(originalShader, o, n - o);
-            originalShader[n - o] = 0;
+            CG_CopyPart(originalShader, sizeof(originalShader), o, n);
             n++;
             t = strstr(n, ":");
             if (t && *t) {
-                strncpy(newShader, n, t - n);
-                newShader[t - n] = 0;
+                CG_CopyPart(newShader, sizeof(newShader), n, t);
             } else {
                 break;
             }
             t++;
             o = strstr(t, "@");
             if (o) {
-                strncpy(timeOffset, t, o - t);
-                timeOffset[o - t] = 0;
+                CG_CopyPart(timeOffset, sizeof(timeOffset), t, o);
                 o++;
                 trap_R_RemapShader(originalShader, newShader, timeOffset);
             }
