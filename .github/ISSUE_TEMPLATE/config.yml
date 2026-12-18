@@ -2,10 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: Quake Club Discord
     url: https://discord.gg/JKDWykm2Jy
-    about: Help with installation, configuration and playing the game.
+    about: Get help with the game or launcher.
   - name: Commands and cvars
     url: https://quakeclub.com/quakezero/commands
-    about: Browse the game's commands and configuration variables.
-  - name: Security reports
-    url: https://github.com/foressssst/quakezero/security/policy
-    about: Report security vulnerabilities privately, not in a public issue.
+    about: Browse Quake Zero commands and settings.

@@ -51,7 +51,7 @@ Replace the filename with the installer you downloaded. An attestation verifies 
 
 The launcher verifies downloads with SHA-256 hashes and, starting with the 4.0.0 previews, verifies Ed25519 signatures on release manifests. The game source is public; the launcher is currently maintained in a separate private repository. Releases and updates use GitHub and Cloudflare. Quake Club provides integrated services such as servers, matches, profiles, demos and news.
 
-Download from official releases and investigate browser, SmartScreen or antivirus warnings before running a file. Manifest signatures and Windows executable code signing are separate protections. See [SECURITY.md](.github/SECURITY.md) for vulnerability reports.
+Download from official releases and investigate browser, SmartScreen or antivirus warnings before running a file. Manifest signatures and Windows executable code signing are separate protections.
 
 ## Building and contributing
 
@@ -115,7 +115,7 @@ Reemplaza el nombre por el del instalador que descargaste. Una attestation verif
 
 El launcher verifica las descargas mediante hashes SHA-256 y, desde las previews de la 4.0.0, la firma Ed25519 de los manifiestos de cada versión. El código del juego es público; el del launcher se mantiene actualmente en un repositorio privado aparte. Las versiones y actualizaciones utilizan GitHub y Cloudflare. Quake Club proporciona servicios integrados como servidores, partidas, perfiles, demos y noticias.
 
-Descarga el juego desde las releases oficiales y revisa las advertencias del navegador, SmartScreen o antivirus antes de ejecutar un archivo. La firma del manifiesto y la de los ejecutables de Windows son protecciones distintas. Para reportar vulnerabilidades, consulta [SECURITY.md](.github/SECURITY.md).
+Descarga el juego desde las releases oficiales y revisa las advertencias del navegador, SmartScreen o antivirus antes de ejecutar un archivo. La firma del manifiesto y la de los ejecutables de Windows son protecciones distintas.
 
 ### Compilar y contribuir
 

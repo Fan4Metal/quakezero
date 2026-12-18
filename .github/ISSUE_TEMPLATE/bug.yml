@@ -1,50 +1,12 @@
 name: Bug report
-description: Report a problem with the game, launcher or installation.
+description: Report a problem with the game, launcher or installer.
 labels: [bug]
 body:
-  - type: markdown
-    attributes:
-      value: Check existing issues before reporting a bug. If possible, test the latest stable release or preview.
-  - type: dropdown
-    id: component
-    attributes:
-      label: Where does the problem occur?
-      options:
-        - Game
-        - Launcher or installation
-        - Not sure
-    validations:
-      required: true
-  - type: input
-    id: version
-    attributes:
-      label: Version
-      description: Include the game or launcher version, if known.
-      placeholder: 4.0.0-preview-4
-  - type: input
-    id: system
-    attributes:
-      label: System
-      description: OS, architecture and renderer, if relevant.
-      placeholder: Windows x64, Vulkan
   - type: textarea
     id: description
     attributes:
-      label: What happened?
-      description: Describe the problem, what you expected and how to reproduce it, if known. Include the map, game mode or server if relevant.
+      label: Description
+      description: Include your Quake Zero version and operating system if you can.
+      placeholder: ""
     validations:
       required: true
-  - type: dropdown
-    id: retail
-    attributes:
-      label: Does it also happen in Quake Live?
-      options:
-        - "Yes"
-        - "No"
-        - Not tested
-        - Not applicable
-  - type: textarea
-    id: attachments
-    attributes:
-      label: Logs, screenshots or videos
-      description: Attach any relevant files. Use /logfile 2 in the game console to record baseqz/qconsole.log. For crashes, include baseqz/crash.txt if available. Remove private information before sharing. Send crash dumps or full crash archives privately.
