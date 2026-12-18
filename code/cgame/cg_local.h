@@ -647,6 +647,7 @@ typedef struct {
     qboolean scoreBoardShowing;
 
     qboolean showJoinMenu;
+    qboolean resumeSpectating;
 
     int complaintClient;
     int complaintEndTime;
@@ -1758,6 +1759,7 @@ extern vmCvar_t cg_screenDamageAlpha_Team;
 extern vmCvar_t cg_screenDamage_Self;
 extern vmCvar_t cg_screenDamage_Team;
 extern vmCvar_t cg_spectating;
+extern vmCvar_t cg_keepSpec;
 extern vmCvar_t cg_specItemTimers;
 extern vmCvar_t cg_specItemTimersSize;
 extern vmCvar_t cg_specItemTimersX;
