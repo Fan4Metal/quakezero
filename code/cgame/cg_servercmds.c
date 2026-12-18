@@ -1057,7 +1057,7 @@ static void CG_ConfigStringModified(void) {
 
 static void CG_AddToTeamChat(const char* str) {
     int len;
-    char *p, *ls;
+    char *p, *ls, *line;
     int lastcolor;
     int chatHeight;
 
@@ -1075,13 +1075,14 @@ static void CG_AddToTeamChat(const char* str) {
     len = 0;
 
     p = cgs.teamChatMsgs[cgs.teamChatPos % chatHeight];
+    line = p;
     *p = 0;
 
     lastcolor = '7';
 
     ls = NULL;
     while (*str) {
-        if (len > TEAMCHAT_WIDTH - 1) {
+        if (len > TEAMCHAT_WIDTH - 1 || p - line >= TEAMCHAT_WIDTH * 3 - 4) {
             if (ls) {
                 str -= (p - ls);
                 str++;
@@ -1093,6 +1094,7 @@ static void CG_AddToTeamChat(const char* str) {
 
             cgs.teamChatPos++;
             p = cgs.teamChatMsgs[cgs.teamChatPos % chatHeight];
+            line = p;
             *p = 0;
             *p++ = Q_COLOR_ESCAPE;
             *p++ = lastcolor;
@@ -1349,7 +1351,7 @@ void CG_AddBufferedVoiceChat(bufferedVoiceChat_t* vchat) {
 
     if (cg.voiceChatBufferIn == cg.voiceChatBufferOut) {
         CG_PlayVoiceChat(&voiceChatBuffer[cg.voiceChatBufferOut]);
-        cg.voiceChatBufferOut++;
+        cg.voiceChatBufferOut = (cg.voiceChatBufferOut + 1) % MAX_VOICECHATBUFFER;
     }
 }
 
