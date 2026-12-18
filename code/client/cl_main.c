@@ -2928,6 +2928,7 @@ static struct {
     int maxPlayers;
     char notice[128];
     int noticeUntil;
+    char challenge[24];
 } clQueue;
 
 static void CL_QueueNotice(const char* text) {
@@ -3024,6 +3025,9 @@ static void CL_QueueInfo(netadr_t from, msg_t* msg) {
     Q_strncpyz(info, MSG_ReadString(msg), sizeof(info));
     msg->readcount = readcount;
     msg->bit = bit;
+    if (!clQueue.challenge[0] || strcmp(Info_ValueForKey(info, "challenge"), clQueue.challenge)) {
+        return;
+    }
     clQueue.lastReply = cls.realtime;
     clQueue.players = atoi(Info_ValueForKey(info, "clients"));
     clQueue.maxPlayers = atoi(Info_ValueForKey(info, "sv_maxclients"));
@@ -3088,8 +3092,13 @@ static void CL_QueueFrame(void) {
         return;
     }
     if (cls.realtime - clQueue.lastSend >= CL_QUEUE_POLL) {
+        byte random[8];
+
         clQueue.lastSend = cls.realtime;
-        NET_OutOfBandPrint(NS_CLIENT, clQueue.adr, "getinfo qzqueue");
+        Com_RandomBytes(random, sizeof(random));
+        Com_sprintf(clQueue.challenge, sizeof(clQueue.challenge), "qzq%02x%02x%02x%02x%02x%02x%02x%02x", random[0],
+                    random[1], random[2], random[3], random[4], random[5], random[6], random[7]);
+        NET_OutOfBandPrint(NS_CLIENT, clQueue.adr, "getinfo %s", clQueue.challenge);
     }
     if (!clQueue.open) {
         return;
