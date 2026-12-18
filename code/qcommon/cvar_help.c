@@ -960,6 +960,7 @@ static const cvarHelp_t cvarHelp[] = {
                HV("-1") HC("r_customwidth") " by " HC("r_customheight") "\n"
                "0 and up are the modes " S_COLOR_CMD "modelist" S_COLOR_HELP " prints."},
     {"r_fullscreen", "fullscreen; a window uses " HC("r_windowedMode") " instead of " HC("r_mode")},
+    {"r_vkNoExclusive", "Vulkan on Windows: keeps the driver from taking exclusive control of the screen, so Alt+Tab is faster; may lower FPS without a cap / 0: driver default / 1: borderless only / 2: borderless and fullscreen; applies on vid_restart"},
     {"r_noborder", "a window without borders"},
     {"r_customwidth", "screen width for " HC("r_mode") " -1"},
     {"r_customheight", "screen height for " HC("r_mode") " -1"},
