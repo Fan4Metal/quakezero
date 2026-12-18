@@ -93,6 +93,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #define INTRO_WARM_MS 40
 
 #define INTRO_SNOW 90
+#define INTRO_LIGHTS 48
 
 #define INTRO_MAX_VERTS 3072
 #define INTRO_MAX_POLY 192
@@ -139,6 +140,8 @@ static struct {
     qboolean christmas;
     introFlake_t snow[INTRO_SNOW];
     float snowLast;
+    float lightSeg[16][5], lightAt[INTRO_LIGHTS][2];
+    int lightSegs, lightCount;
     unsigned snowSeed;
     char held[MAX_STRING_CHARS];
 } intro = {INTRO_IDLE, 0.0f, 0, 0, -1};
@@ -725,6 +728,152 @@ static void Intro_Snow(float t, float vw, float vh, float tx, float ty, float ts
     }
 }
 
+static void Intro_Dot(float x, float y, float rx, float ry, const float* c, float alpha) {
+    const int steps = 10;
+    int i;
+
+    if (intro.numVerts + steps * 9 > INTRO_MAX_VERTS) {
+        Intro_Flush();
+    }
+    for (i = 0; i < steps; i++) {
+        float a0 = 2.0f * M_PI * i / steps, a1 = 2.0f * M_PI * (i + 1) / steps;
+        float c0 = cosf(a0), s0 = sinf(a0), c1 = cosf(a1), s1 = sinf(a1);
+        float ix = MAX(rx - 0.5f, 0.0f), iy = MAX(ry - 0.5f, 0.0f), ox = rx + 0.5f, oy = ry + 0.5f;
+
+        Intro_Pixel(x, y, c, alpha);
+        Intro_Pixel(x + c0 * ix, y + s0 * iy, c, alpha);
+        Intro_Pixel(x + c1 * ix, y + s1 * iy, c, alpha);
+        Intro_Pixel(x + c0 * ix, y + s0 * iy, c, alpha);
+        Intro_Pixel(x + c0 * ox, y + s0 * oy, c, 0.0f);
+        Intro_Pixel(x + c1 * ox, y + s1 * oy, c, 0.0f);
+        Intro_Pixel(x + c0 * ix, y + s0 * iy, c, alpha);
+        Intro_Pixel(x + c1 * ox, y + s1 * oy, c, 0.0f);
+        Intro_Pixel(x + c1 * ix, y + s1 * iy, c, alpha);
+    }
+}
+
+static void Intro_Halo(float x, float y, float r, const float* c, float alpha) {
+    const int steps = 10;
+    int i;
+
+    if (intro.numVerts + steps * 9 > INTRO_MAX_VERTS) {
+        Intro_Flush();
+    }
+    for (i = 0; i < steps; i++) {
+        float a0 = 2.0f * M_PI * i / steps, a1 = 2.0f * M_PI * (i + 1) / steps, m = r * 0.42f;
+        float c0 = cosf(a0), s0 = sinf(a0), c1 = cosf(a1), s1 = sinf(a1);
+
+        Intro_Pixel(x, y, c, alpha);
+        Intro_Pixel(x + c0 * m, y + s0 * m, c, alpha * 0.36f);
+        Intro_Pixel(x + c1 * m, y + s1 * m, c, alpha * 0.36f);
+        Intro_Pixel(x + c0 * m, y + s0 * m, c, alpha * 0.36f);
+        Intro_Pixel(x + c0 * r, y + s0 * r, c, 0.0f);
+        Intro_Pixel(x + c1 * r, y + s1 * r, c, 0.0f);
+        Intro_Pixel(x + c0 * m, y + s0 * m, c, alpha * 0.36f);
+        Intro_Pixel(x + c1 * r, y + s1 * r, c, 0.0f);
+        Intro_Pixel(x + c1 * m, y + s1 * m, c, alpha * 0.36f);
+    }
+}
+
+static void Intro_Wire(float x0, float y0, float x1, float y1, float h, const float* c) {
+    float dx = x1 - x0, dy = y1 - y0, len = sqrtf(dx * dx + dy * dy), nx = -dy / len, ny = dx / len;
+    float off[4], alpha[4] = {0.0f, 1.0f, 1.0f, 0.0f};
+    int i;
+
+    off[0] = -h - 0.5f;
+    off[1] = -MAX(h - 0.5f, 0.0f);
+    off[2] = -off[1];
+    off[3] = -off[0];
+    if (intro.numVerts + 18 > INTRO_MAX_VERTS) {
+        Intro_Flush();
+    }
+    for (i = 0; i < 3; i++) {
+        Intro_Pixel(x0 + nx * off[i], y0 + ny * off[i], c, alpha[i]);
+        Intro_Pixel(x1 + nx * off[i], y1 + ny * off[i], c, alpha[i]);
+        Intro_Pixel(x1 + nx * off[i + 1], y1 + ny * off[i + 1], c, alpha[i + 1]);
+        Intro_Pixel(x0 + nx * off[i], y0 + ny * off[i], c, alpha[i]);
+        Intro_Pixel(x1 + nx * off[i + 1], y1 + ny * off[i + 1], c, alpha[i + 1]);
+        Intro_Pixel(x0 + nx * off[i + 1], y0 + ny * off[i + 1], c, alpha[i + 1]);
+    }
+}
+
+static void Intro_Hang(float vw, float u) {
+    float x = 0.0f, y = 0.0f, at;
+    int s;
+
+    intro.lightSegs = intro.lightCount = 0;
+    while (x < vw && intro.lightSegs < (int)ARRAY_LEN(intro.lightSeg)) {
+        float x1 = x + (160.0f + Intro_Random() * 260.0f) * u, y1, sag;
+
+        if (x1 > vw - 100.0f * u) {
+            x1 = vw;
+        }
+        y1 = x1 >= vw ? 0.0f : Intro_Random() * 5.0f * u;
+        sag = (4.0f + Intro_Random() * 7.0f) * u * MIN(1.0f, (x1 - x) / (300.0f * u));
+        intro.lightSeg[intro.lightSegs][0] = x;
+        intro.lightSeg[intro.lightSegs][1] = y;
+        intro.lightSeg[intro.lightSegs][2] = x1;
+        intro.lightSeg[intro.lightSegs][3] = y1;
+        intro.lightSeg[intro.lightSegs][4] = (y + y1) * 0.5f + sag * 2.0f;
+        intro.lightSegs++;
+        x = x1;
+        y = y1;
+    }
+    for (at = (12.0f + Intro_Random() * 16.0f) * u; at < vw - 8.0f * u && intro.lightCount < INTRO_LIGHTS; at += (40.0f + Intro_Random() * 10.0f) * u) {
+        for (s = 0; s < intro.lightSegs; s++) {
+            const float* g = intro.lightSeg[s];
+            float p, q;
+
+            if (at < g[0] || at > g[2]) {
+                continue;
+            }
+            p = (at - g[0]) / (g[2] - g[0]);
+            q = 1.0f - p;
+            intro.lightAt[intro.lightCount][0] = at;
+            intro.lightAt[intro.lightCount][1] = q * q * g[1] + 2.0f * q * p * g[4] + p * p * g[3];
+            intro.lightCount++;
+            break;
+        }
+    }
+}
+
+static void Intro_Lights(float t, float vw, float vh) {
+    static const float wire[3] = {0.13f, 0.13f, 0.13f};
+    static const float hues[3][3] = {{0.0f, 0.97f, 0.65f}, {0.0f, 1.0f, 1.0f}, {0.97f, 0.0f, 0.58f}};
+    float u = vh / INTRO_H;
+    int i, j;
+
+    if (!intro.lightSegs || intro.lightSeg[intro.lightSegs - 1][2] != vw) {
+        Intro_Hang(vw, u);
+    }
+    Intro_Begin(intro.line);
+    for (i = 0; i < intro.lightSegs; i++) {
+        const float* g = intro.lightSeg[i];
+        float px = g[0], py = g[1];
+
+        for (j = 1; j <= 10; j++) {
+            float p = j / 10.0f, q = 1.0f - p, x = g[0] + (g[2] - g[0]) * p, y = q * q * g[1] + 2.0f * q * p * g[4] + p * p * g[3];
+
+            Intro_Wire(px, py, x, y, 1.0f * u, wire);
+            px = x;
+            py = y;
+        }
+    }
+    for (i = 0; i < intro.lightCount; i++) {
+        int n = i + 1, hue = n & 1 ? 1 : n % 4 == 2 ? 2 : 0, k;
+        float period = n % 3 == 1 ? 1.4f : n & 1 ? 1.8f : hue == 2 ? 1.1f : 2.0f, lit = 0.5f + 0.5f * cosf(t / period * 2.0f * M_PI);
+        float x = intro.lightAt[i][0], y = intro.lightAt[i][1], body[3];
+
+        for (k = 0; k < 3; k++) {
+            body[k] = hues[hue][k] * (0.4f + 0.6f * lit);
+        }
+        Intro_Halo(x, y + 16.0f * u, 26.0f * u, hues[hue], (0.2f + 0.8f * lit) * 0.75f);
+        Intro_Dot(x, y + 16.0f * u, 4.5f * u, 9.5f * u, body, 1.0f);
+        Intro_Wire(x, y + 1.5f * u, x, y + 7.5f * u, 3.5f * u, wire);
+    }
+    Intro_Flush();
+}
+
 static void Intro_Decorate(float t, float vw, float vh, float tx, float ty, float ts) {
     Intro_Begin(intro.line);
     Intro_Snow(t, vw, vh, tx, ty, ts);
@@ -966,6 +1115,31 @@ qboolean CL_IntroHold(const char* command) {
     }
     Q_strncpyz(intro.held, command, sizeof(intro.held));
     return qtrue;
+}
+
+void CL_SeasonDraw(void) {
+    static int season = -1;
+
+    if (season < 0) {
+        season = Intro_Christmas();
+    }
+    if (!season || intro.state == INTRO_RUNNING || !re.DrawTriangles2D || cls.glconfig.vidHeight <= 0) {
+        return;
+    }
+    intro.line = re.RegisterShader("gfx/intro/line");
+    if (!intro.line) {
+        return;
+    }
+    if (!intro.snowSeed) {
+        intro.snowSeed = (unsigned)Sys_Milliseconds() | 1u;
+    }
+    intro.numVerts = 0;
+    if (clc.state == CA_ACTIVE) {
+        Intro_Lights(cls.realtime * 0.001f, cls.glconfig.vidWidth, cls.glconfig.vidHeight);
+    } else {
+        Intro_Decorate(cls.realtime * 0.001f, cls.glconfig.vidWidth, cls.glconfig.vidHeight, -1e6f, -1e6f, 0.0f);
+    }
+    re.SetColor(NULL);
 }
 
 qboolean CL_IntroActive(void) {
