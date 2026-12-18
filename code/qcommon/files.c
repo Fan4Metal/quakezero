@@ -3413,6 +3413,56 @@ static void FS_AddWorkshop(void) {
 	}
 }
 
+qboolean FS_WorkshopMounted(uint64_t item) {
+	searchpath_t* sp;
+
+	for (sp = fs_searchpaths; sp; sp = sp->next) {
+		if (sp->pack && sp->pack->workshopId == item) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+
+uint64_t FS_WorkshopFindMap(const char* root, const char* map, char* folder, int size) {
+	char dir[MAX_OSPATH], pak[MAX_OSPATH], target[MAX_QPATH];
+	char** items;
+	char** paks;
+	int numItems, numPaks, i, j;
+	unsigned long long id;
+	uint64_t found = 0;
+	unzFile uf;
+
+	if (!root[0] || !map[0] || strchr(map, '/') || strchr(map, '\\') || strstr(map, "..")) {
+		return 0;
+	}
+	Com_sprintf(target, sizeof(target), "maps/%s.bsp", map);
+	items = Sys_ListFiles(root, "/", NULL, &numItems, qfalse);
+	for (i = 0; i < numItems && !found; i++) {
+		id = 0;
+		if (sscanf(items[i], "%llu", &id) != 1 || !id) {
+			continue;
+		}
+		Com_sprintf(dir, sizeof(dir), "%s%c%s", root, PATH_SEP, items[i]);
+		paks = Sys_ListFiles(dir, ".pk3", NULL, &numPaks, qfalse);
+		for (j = 0; j < numPaks && !found; j++) {
+			Com_sprintf(pak, sizeof(pak), "%s%c%s", dir, PATH_SEP, paks[j]);
+			uf = unzOpen(pak);
+			if (!uf) {
+				continue;
+			}
+			if (unzLocateFile(uf, target, 2) == UNZ_OK) {
+				found = (uint64_t)id;
+				Q_strncpyz(folder, dir, size);
+			}
+			unzClose(uf);
+		}
+		Sys_FreeFileList(paks);
+	}
+	Sys_FreeFileList(items);
+	return found;
+}
+
 void FS_WorkshopRestart(void) {
 	if ((com_sv_running && com_sv_running->integer) || CL_Connected()) {
 		return;

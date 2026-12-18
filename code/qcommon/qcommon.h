@@ -419,6 +419,8 @@ void FS_Shutdown(qboolean closemfp);
 qboolean FS_ConditionalRestart(int checksumFeed, qboolean disconnect);
 void FS_Restart(int checksumFeed);
 void FS_WorkshopRestart(void);
+qboolean FS_WorkshopMounted(uint64_t item);
+uint64_t FS_WorkshopFindMap(const char* root, const char* map, char* folder, int size);
 void FS_WarmPrefix(const char* prefix);
 
 void FS_AddGameDirectory(const char* path, const char* dir);

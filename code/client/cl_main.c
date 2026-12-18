@@ -1486,7 +1486,7 @@ void CL_PlayDemo_f(void) {
     clc.demoplaying = qtrue;
     Q_strncpyz(clc.servername, arg, sizeof(clc.servername));
 
-    while (clc.state >= CA_CONNECTED && clc.state < CA_PRIMED) {
+    while (clc.state >= CA_CONNECTED && clc.state < CA_PRIMED && !cl_workshopActive) {
         CL_ReadDemoMessage();
     }
     clc.firstDemoFrameSkipped = qfalse;
@@ -2370,6 +2370,28 @@ static void CL_WorkshopTrack(void) {
     Cvar_SetValue("cl_downloadTime", cls.realtime);
 }
 
+static qboolean CL_DemoWorkshopMap(void) {
+    char root[MAX_OSPATH], folder[MAX_OSPATH], target[MAX_QPATH];
+    const char* map;
+    uint64_t item;
+
+    map = Info_ValueForKey(cl.gameState.stringData + cl.gameState.stringOffsets[CS_SERVERINFO], "mapname");
+    if (!map[0]) {
+        return qfalse;
+    }
+    Com_sprintf(target, sizeof(target), "maps/%s.bsp", map);
+    if (FS_ReadFile(target, NULL) > 0 || !Steam_WorkshopRoot(root, sizeof(root))) {
+        return qfalse;
+    }
+    item = FS_WorkshopFindMap(root, map, folder, sizeof(folder));
+    if (!item || FS_WorkshopMounted(item)) {
+        return qfalse;
+    }
+    Com_Printf("Demo map %s found in workshop item %llu\n", map, (unsigned long long)item);
+    Steam_WorkshopAddFolder(item, folder);
+    return qtrue;
+}
+
 qboolean CL_InitDownloads(void) {
     char copy[BIG_INFO_STRING];
     const char* list;
@@ -2378,16 +2400,14 @@ qboolean CL_InitDownloads(void) {
     int index = 0;
 
     list = cl.gameState.stringData + cl.gameState.stringOffsets[CS_STEAM_WORKSHOP_IDS];
-    if (clc.demoplaying) {
-        return qfalse;
-    }
     if (!com_sv_running->integer) {
         Steam_WorkshopServerItems(list);
     }
-    if (!list[0]) {
-        return qfalse;
+    if (list[0]) {
+        Com_Printf(clc.demoplaying ? "Demo uses the following workshop items: %s\n"
+                                   : "Server requires the following workshop items: %s\n",
+                   list);
     }
-    Com_Printf("Server requires the following workshop items: %s\n", list);
     Q_strncpyz(copy, list, sizeof(copy));
     for (token = strtok(copy, " "); token; token = strtok(NULL, " ")) {
         item = 0;
@@ -2395,7 +2415,26 @@ qboolean CL_InitDownloads(void) {
         if (Steam_WorkshopQueue((uint64_t)item, qtrue)) {
             cl_workshopRestart = qtrue;
             index++;
+        } else if (clc.demoplaying && item && !FS_WorkshopMounted((uint64_t)item)) {
+            cl_workshopRestart = qtrue;
         }
+    }
+    if (clc.demoplaying && !cl_workshopRestart && CL_DemoWorkshopMap()) {
+        cl_workshopRestart = qtrue;
+    }
+    if (clc.demoplaying && !index) {
+        if (cl_workshopRestart) {
+            int demoPos = CL_DemoSuspend();
+
+            FS_Restart(clc.checksumFeed);
+            CL_DemoResume(demoPos);
+            cl_workshopRestart = qfalse;
+        }
+        Steam_WorkshopDone();
+        return qfalse;
+    }
+    if (!list[0] && !cl_workshopRestart) {
+        return qfalse;
     }
     cl_workshopTotal = index;
     cl_workshopShown = 0;
@@ -2415,13 +2454,17 @@ void CL_WorkshopFrame(void) {
         return;
     }
     if (cl_workshopRestart) {
+        int demoPos;
+
         Com_Printf("Steamworks downloads complete - FS restart is required\n");
+        demoPos = CL_DemoSuspend();
         FS_Restart(clc.checksumFeed);
+        CL_DemoResume(demoPos);
         cl_workshopRestart = qfalse;
         return;
     }
     Com_DPrintf("Steamworks downloads complete\n");
-    if (FS_ComparePaks(missing, sizeof(missing), qfalse)) {
+    if (!clc.demoplaying && FS_ComparePaks(missing, sizeof(missing), qfalse)) {
         Com_Printf("WARNING: Missing pk3s referenced by the server:\n%s\nThe server will most likely refuse the "
                    "connection.\n",
                    missing);
