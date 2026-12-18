@@ -955,6 +955,7 @@ static const cvarHelp_t cvarHelp[] = {
 
     {"in_mouse", "uses the mouse"},
     {"in_nograb", "doesn't take hold of the mouse"},
+    {"in_focusDelay", "milliseconds after the window gets the focus in which keys and clicks are ignored, so the key or click that brought you back doesn't shoot or run a bind; 0 turns it off"},
     {"in_joystick", "uses a joystick or gamepad"},
     {"in_joystickNo", "which joystick to use"},
     {"in_joystickUseAnalog", "reads analog sticks as analog axes"},
