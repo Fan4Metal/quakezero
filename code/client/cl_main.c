@@ -2900,8 +2900,298 @@ static void CL_RedirectPacket(netadr_t from, msg_t* msg) {
     CL_RedirectFrame();
 }
 
+#define CL_QUEUE_POLL 3000
+#define CL_QUEUE_SILENCE 60000
+#define CL_QUEUE_LIMIT (30 * 60000)
+#define CL_QUEUE_COUNTDOWN 5000
+#define CL_QUEUE_RETRY 15000
+#define CL_QUEUE_NOTICE 6000
+
+static struct {
+    qboolean offered;
+    qboolean declined;
+    netadr_t offerAdr;
+    char offerServer[MAX_OSPATH];
+    qboolean active;
+    qboolean connecting;
+    qboolean started;
+    qboolean open;
+    char server[MAX_OSPATH];
+    char name[64];
+    netadr_t adr;
+    int start;
+    int lastSend;
+    int lastReply;
+    int openSince;
+    int connectAt;
+    int players;
+    int maxPlayers;
+    char notice[128];
+    int noticeUntil;
+} clQueue;
+
+static void CL_QueueNotice(const char* text) {
+    Q_strncpyz(clQueue.notice, text, sizeof(clQueue.notice));
+    clQueue.noticeUntil = cls.realtime + CL_QUEUE_NOTICE;
+    Com_Printf("%s\n", text);
+}
+
+static void CL_QueueStop(const char* why) {
+    if (!clQueue.active) {
+        return;
+    }
+    clQueue.active = qfalse;
+    clQueue.connecting = qfalse;
+    clQueue.open = qfalse;
+    if (why && why[0]) {
+        CL_QueueNotice(why);
+    }
+}
+
+static void CL_QueueOfferEnd(void) {
+    if (clQueue.offered) {
+        clQueue.offered = qfalse;
+        if (!clRedirectPending && !clRedirectWaiting) {
+            CL_RedirectButtons("");
+        }
+    }
+}
+
+static void CL_QueueStart(void) {
+    Q_strncpyz(clQueue.server, clQueue.offerServer, sizeof(clQueue.server));
+    Q_strncpyz(clQueue.name, clQueue.offerServer, sizeof(clQueue.name));
+    clQueue.adr = clQueue.offerAdr;
+    clQueue.active = qtrue;
+    clQueue.connecting = qfalse;
+    clQueue.open = qfalse;
+    clQueue.start = cls.realtime;
+    clQueue.lastSend = cls.realtime - CL_QUEUE_POLL;
+    clQueue.lastReply = cls.realtime;
+    clQueue.players = clQueue.maxPlayers = 0;
+    clQueue.noticeUntil = 0;
+    CL_QueueOfferEnd();
+    Com_Printf("Waiting for a slot on %s in the background\n", clQueue.server);
+    Cbuf_ExecuteText(EXEC_INSERT, "disconnect\n");
+}
+
+static void CL_QueueConnect(void) {
+    clQueue.connecting = qtrue;
+    clQueue.started = qfalse;
+    clQueue.connectAt = cls.realtime;
+    clQueue.open = qfalse;
+    IN_FlashWindow(qtrue);
+    Com_Printf("A slot opened on %s, joining\n", clQueue.name);
+    Cmd_TokenizeString(va("connect %s", clQueue.server));
+    CL_Connect_f();
+}
+
+static qboolean CL_QueueFullMessage(const char* s) {
+    return !Q_stricmpn(s, "Server is full", 14) ? qtrue : qfalse;
+}
+
+static qboolean CL_QueuePrint(netadr_t from, const char* s) {
+    if (!CL_QueueFullMessage(s)) {
+        return qfalse;
+    }
+    if (clQueue.active && clQueue.connecting && NET_CompareAdr(from, clQueue.adr)) {
+        clQueue.connecting = qfalse;
+        clQueue.lastSend = cls.realtime;
+        Com_Printf("The slot on %s was taken, still waiting\n", clQueue.name);
+        Cbuf_ExecuteText(EXEC_INSERT, "disconnect\n");
+        return qtrue;
+    }
+    if (clQueue.offered || clQueue.declined || clRedirectPending || clRedirectWaiting ||
+        (from.type != NA_IP && from.type != NA_IP6) ||
+        (clc.state != CA_CONNECTING && clc.state != CA_CHALLENGING) || !NET_CompareAdr(from, clc.serverAddress)) {
+        return qfalse;
+    }
+    clQueue.offered = qtrue;
+    clQueue.offerAdr = from;
+    Q_strncpyz(clQueue.offerServer, clc.servername, sizeof(clQueue.offerServer));
+    CL_RedirectButtons("Wait here|Wait in the menu");
+    return qfalse;
+}
+
+static void CL_QueueInfo(netadr_t from, msg_t* msg) {
+    int readcount = msg->readcount;
+    int bit = msg->bit;
+    char info[MAX_INFO_STRING];
+    char name[64];
+
+    if (!clQueue.active || !NET_CompareAdr(from, clQueue.adr)) {
+        return;
+    }
+    Q_strncpyz(info, MSG_ReadString(msg), sizeof(info));
+    msg->readcount = readcount;
+    msg->bit = bit;
+    clQueue.lastReply = cls.realtime;
+    clQueue.players = atoi(Info_ValueForKey(info, "clients"));
+    clQueue.maxPlayers = atoi(Info_ValueForKey(info, "sv_maxclients"));
+    Q_strncpyz(name, Info_ValueForKey(info, "hostname"), sizeof(name));
+    Q_CleanStr(name);
+    if (name[0]) {
+        Q_strncpyz(clQueue.name, name, sizeof(clQueue.name));
+    }
+    if (clQueue.maxPlayers > 0 && clQueue.players < clQueue.maxPlayers) {
+        if (!clQueue.open) {
+            clQueue.open = qtrue;
+            clQueue.openSince = cls.realtime;
+            IN_FlashWindow(qtrue);
+        }
+    } else {
+        clQueue.open = qfalse;
+    }
+}
+
+static qboolean CL_QueueRemoteCanLeave(void) {
+    const char* warmup;
+
+    if (!cl.snap.valid) {
+        return qfalse;
+    }
+    if (cl.snap.ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
+        return qtrue;
+    }
+    warmup = cl.gameState.stringData + cl.gameState.stringOffsets[CS_WARMUP];
+    return atoi(warmup) != 0 ? qtrue : qfalse;
+}
+
+static void CL_QueueFrame(void) {
+    if ((clQueue.offered || clQueue.declined) && ((clc.state != CA_CONNECTING && clc.state != CA_CHALLENGING) ||
+                                                  !NET_CompareAdr(clc.serverAddress, clQueue.offerAdr))) {
+        CL_QueueOfferEnd();
+        clQueue.declined = qfalse;
+    }
+    if (!clQueue.active) {
+        return;
+    }
+    if (clc.state == CA_ACTIVE && NET_CompareAdr(clc.serverAddress, clQueue.adr)) {
+        CL_QueueStop(va("You joined %s", clQueue.name));
+        return;
+    }
+    if (clQueue.connecting) {
+        if (clc.state != CA_DISCONNECTED) {
+            clQueue.started = qtrue;
+        } else if (clQueue.started) {
+            CL_QueueStop(va("Couldn't join %s, stopped waiting", clQueue.name));
+        } else if (cls.realtime - clQueue.connectAt > CL_QUEUE_RETRY) {
+            CL_QueueStop(va("Couldn't start joining %s, stopped waiting", clQueue.name));
+        }
+        return;
+    }
+    if (cls.realtime - clQueue.start > CL_QUEUE_LIMIT) {
+        CL_QueueStop(va("Stopped waiting for %s after 30 minutes", clQueue.name));
+        return;
+    }
+    if (cls.realtime - clQueue.lastReply > CL_QUEUE_SILENCE) {
+        CL_QueueStop(va("%s stopped answering, stopped waiting", clQueue.name));
+        return;
+    }
+    if (cls.realtime - clQueue.lastSend >= CL_QUEUE_POLL) {
+        clQueue.lastSend = cls.realtime;
+        NET_OutOfBandPrint(NS_CLIENT, clQueue.adr, "getinfo qzqueue");
+    }
+    if (!clQueue.open) {
+        return;
+    }
+    if (clc.demoplaying || clc.state == CA_CONNECTING || clc.state == CA_CHALLENGING || clc.state == CA_CONNECTED ||
+        clc.state == CA_LOADING || clc.state == CA_PRIMED || clc.state == CA_CINEMATIC) {
+        return;
+    }
+    if (clc.state == CA_DISCONNECTED || com_sv_running->integer) {
+        CL_QueueConnect();
+        return;
+    }
+    if (CL_QueueRemoteCanLeave() && cls.realtime - clQueue.openSince >= CL_QUEUE_COUNTDOWN) {
+        CL_QueueConnect();
+    }
+}
+
+static void CL_Queue_f(void) {
+    const char* arg = Cmd_Argv(1);
+
+    if (!Q_stricmp(arg, "cancel")) {
+        if (!clQueue.active) {
+            Com_Printf("You aren't waiting for a slot\n");
+            return;
+        }
+        CL_QueueStop(va("Stopped waiting for %s", clQueue.name));
+        return;
+    }
+    if (!Q_stricmp(arg, "go")) {
+        if (!clQueue.active) {
+            Com_Printf("You aren't waiting for a slot\n");
+        } else if (!clQueue.open) {
+            Com_Printf("%s is still full\n", clQueue.name);
+        } else {
+            CL_QueueConnect();
+        }
+        return;
+    }
+    if (!clQueue.active) {
+        Com_Printf("You aren't waiting for a slot. When a server is full, pick \"Wait in the menu\".\n");
+        return;
+    }
+    Com_Printf("Waiting for a slot on %s (%i/%i) for %i:%02i. /queue go joins when a slot is free, /queue cancel stops.\n",
+               clQueue.name, clQueue.players, clQueue.maxPlayers, (cls.realtime - clQueue.start) / 60000,
+               ((cls.realtime - clQueue.start) / 1000) % 60);
+}
+
+void CL_QueueDraw(void) {
+    static const vec4_t back = {0.0f, 0.0f, 0.0f, 0.75f};
+    char text[192];
+    float h, size, extents[5], width, x;
+    int y;
+
+    if (clQueue.active) {
+        if (clQueue.connecting) {
+            Com_sprintf(text, sizeof(text), "Joining %s...", clQueue.name);
+        } else if (clQueue.open && clc.state == CA_ACTIVE && !com_sv_running->integer && !clc.demoplaying &&
+                   CL_QueueRemoteCanLeave()) {
+            Com_sprintf(text, sizeof(text), "A slot opened on %s: joining in %i  (/queue cancel)", clQueue.name,
+                        (CL_QUEUE_COUNTDOWN - (cls.realtime - clQueue.openSince) + 999) / 1000);
+        } else if (clQueue.open && (clc.state == CA_ACTIVE || clc.demoplaying)) {
+            Com_sprintf(text, sizeof(text), "A slot opened on %s: type /queue go to join", clQueue.name);
+        } else if (clQueue.maxPlayers > 0) {
+            Com_sprintf(text, sizeof(text), "Waiting for a slot on %s (%i/%i)  (/queue cancel)", clQueue.name,
+                        clQueue.players, clQueue.maxPlayers);
+        } else {
+            Com_sprintf(text, sizeof(text), "Waiting for a slot on %s  (/queue cancel)", clQueue.name);
+        }
+    } else if (cls.realtime < clQueue.noticeUntil) {
+        Q_strncpyz(text, clQueue.notice, sizeof(text));
+    } else {
+        return;
+    }
+    if (CL_IntroCoversUI() || !cls.whiteShader) {
+        return;
+    }
+    h = (float)cls.glconfig.vidHeight * 20.0f / 480.0f;
+    size = h * 0.5f;
+    re.TextBounds(text, 0, 0, size, -1, extents);
+    width = extents[2] - extents[0] + h;
+    x = ((float)cls.glconfig.vidWidth - width) * 0.5f;
+    y = (int)((float)cls.glconfig.vidHeight * 6.0f / 480.0f);
+    re.SetColor(back);
+    re.DrawStretchPic(x, (float)y, width, h, 0, 0, 0, 0, cls.whiteShader);
+    re.SetColor(colorWhite);
+    re.Font_DrawString((int)(x + h * 0.5f), (int)((float)y + h * 0.5f + size * 0.36f), text, 0, size, -1, NULL, 1);
+    re.SetColor(NULL);
+}
+
 static void CL_FullRedirect_f(void) {
     const char* choice = Cmd_Argv(1);
+
+    if (clQueue.offered) {
+        if (!Q_stricmp(choice, "go")) {
+            CL_QueueStart();
+        } else if (!Q_stricmp(choice, "wait")) {
+            CL_QueueOfferEnd();
+            clQueue.declined = qtrue;
+            Com_Printf("Waiting for a slot on %s\n", clc.servername);
+        }
+        return;
+    }
 
     if (!clRedirectPending && !clRedirectWaiting) {
         return;
@@ -2973,6 +3263,7 @@ void CL_ConnectionlessPacket(netadr_t from, msg_t* msg) {
     }
 
     if (!Q_stricmp(c, "infoResponse")) {
+        CL_QueueInfo(from, msg);
         CL_ServerInfoPacket(from, msg);
         return;
     }
@@ -3009,6 +3300,9 @@ void CL_ConnectionlessPacket(netadr_t from, msg_t* msg) {
     if (!Q_stricmp(c, "print")) {
         if (NET_CompareAdr(from, clc.serverAddress) || NET_CompareAdr(from, cls.rconAddress)) {
             s = MSG_ReadString(msg);
+            if (CL_QueuePrint(from, s)) {
+                return;
+            }
 
             Q_strncpyz(clc.serverMessage, s, sizeof(clc.serverMessage));
             Com_Printf("%s", s);
@@ -3349,6 +3643,7 @@ void CL_Frame(int msec) {
 
     CL_CheckForResend();
     CL_RedirectFrame();
+    CL_QueueFrame();
 
     Steam_SetPlaying(clc.state == CA_ACTIVE && !(Key_GetCatcher() & KEYCATCH_UI) ? qtrue : qfalse);
 
@@ -4123,6 +4418,7 @@ void CL_Init(void) {
     Cmd_AddCommand("connect", CL_Connect_f);
     Cmd_AddCommand("reconnect", CL_Reconnect_f);
     Cmd_AddCommand("fullredirect", CL_FullRedirect_f);
+    Cmd_AddCommand("queue", CL_Queue_f);
     Cmd_AddCommand("rcon", CL_Rcon_f);
     Cmd_SetCommandCompletionFunc("rcon", CL_CompleteRcon);
     Cmd_AddCommand("localservers", CL_LocalServers_f);
@@ -4209,6 +4505,7 @@ void CL_Shutdown(char* finalmsg, qboolean disconnect, qboolean quit) {
     Cmd_RemoveCommand("connect");
     Cmd_RemoveCommand("reconnect");
     Cmd_RemoveCommand("fullredirect");
+    Cmd_RemoveCommand("queue");
     Cmd_RemoveCommand("rcon");
     Cmd_RemoveCommand("showip");
     Cmd_RemoveCommand("fs_openedList");

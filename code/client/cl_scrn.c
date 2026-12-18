@@ -417,6 +417,8 @@ void SCR_DrawScreenField(stereoFrame_t stereoFrame) {
 
     SCR_DrawLicense();
 
+    CL_QueueDraw();
+
     if (!scr_noConsoleFrames) {
         Con_DrawConsole();
     }
