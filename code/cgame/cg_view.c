@@ -199,7 +199,9 @@ static void CG_OffsetThirdPersonView(void) {
         return;
     }
 
-    CG_StepOffset();
+    if (cg_smoothStep.integer) {
+        CG_StepOffset();
+    }
 
     if (cg.snap->ps.persistant[PERS_TEAM] == TEAM_SPECTATOR) {
         return;
@@ -383,7 +385,9 @@ static void CG_OffsetFirstPersonView(void) {
         cg.refdef.vieworg[2] += cg.landChange * f;
     }
 
-    CG_StepOffset();
+    if (cg_smoothStep.integer) {
+        CG_StepOffset();
+    }
 
 #if 0
 	{
