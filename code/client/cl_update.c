@@ -11,6 +11,7 @@
 #endif
 #else
 #include <dlfcn.h>
+#include <pthread.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
@@ -317,40 +318,77 @@ static qboolean CL_UpdateHttpGet(const char* address, clUpdateSink_t* sink, int 
 #define CLU_CURLOPT_LOW_SPEED_TIME 20
 #define CLU_CURLINFO_RESPONSE_CODE 0x200002
 
+#define CLU_CURL_GLOBAL_DEFAULT 3L
+
 static size_t CL_UpdateWrite(char* data, size_t size, size_t count, void* user) {
     CL_UpdateSinkWrite((clUpdateSink_t*)user, data, (int)(size * count));
     return size * count;
 }
 
-static qboolean CL_UpdateHttpGet(const char* address, clUpdateSink_t* sink, int timeout) {
-    static const char* const names[] = {"libcurl.so.4", "libcurl.so", "libcurl.4.dylib", "/usr/lib/libcurl.4.dylib",
-                                        "libcurl.dylib"};
+static struct {
     void* (*easyInit)(void);
     int (*easySetopt)(void*, int, ...);
     int (*easyPerform)(void*);
     int (*easyGetinfo)(void*, int, ...);
     void (*easyCleanup)(void*);
+    qboolean ready;
+} clCurl;
+
+static pthread_once_t clCurlOnce = PTHREAD_ONCE_INIT;
+
+static void CL_UpdateCurlLoad(void) {
+    static const char* const names[] = {"libcurl.so.4", "libcurl.so", "libcurl.4.dylib", "/usr/lib/libcurl.4.dylib",
+                                        "libcurl.dylib"};
+    int (*globalInit)(long);
     void* lib = NULL;
-    void* curl;
-    long code = 0;
-    qboolean ok = qfalse;
     int i;
 
-    if (Q_strncmp(address, "https://", 8)) {
-        return qfalse;
-    }
     for (i = 0; i < (int)ARRAY_LEN(names) && !lib; i++) {
         lib = dlopen(names[i], RTLD_NOW);
     }
     if (!lib) {
+        return;
+    }
+    *(void**)&globalInit = dlsym(lib, "curl_global_init");
+    *(void**)&clCurl.easyInit = dlsym(lib, "curl_easy_init");
+    *(void**)&clCurl.easySetopt = dlsym(lib, "curl_easy_setopt");
+    *(void**)&clCurl.easyPerform = dlsym(lib, "curl_easy_perform");
+    *(void**)&clCurl.easyGetinfo = dlsym(lib, "curl_easy_getinfo");
+    *(void**)&clCurl.easyCleanup = dlsym(lib, "curl_easy_cleanup");
+    if (!globalInit || !clCurl.easyInit || !clCurl.easySetopt || !clCurl.easyPerform || !clCurl.easyGetinfo ||
+        !clCurl.easyCleanup || globalInit(CLU_CURL_GLOBAL_DEFAULT) != 0) {
+        return;
+    }
+    clCurl.ready = qtrue;
+}
+
+static void CL_UpdateCurlInit(void) {
+    pthread_once(&clCurlOnce, CL_UpdateCurlLoad);
+}
+
+static qboolean CL_UpdateHttpGet(const char* address, clUpdateSink_t* sink, int timeout) {
+    void* (*easyInit)(void);
+    int (*easySetopt)(void*, int, ...);
+    int (*easyPerform)(void*);
+    int (*easyGetinfo)(void*, int, ...);
+    void (*easyCleanup)(void*);
+    void* curl;
+    long code = 0;
+    qboolean ok = qfalse;
+
+    if (Q_strncmp(address, "https://", 8)) {
         return qfalse;
     }
-    *(void**)&easyInit = dlsym(lib, "curl_easy_init");
-    *(void**)&easySetopt = dlsym(lib, "curl_easy_setopt");
-    *(void**)&easyPerform = dlsym(lib, "curl_easy_perform");
-    *(void**)&easyGetinfo = dlsym(lib, "curl_easy_getinfo");
-    *(void**)&easyCleanup = dlsym(lib, "curl_easy_cleanup");
-    if (easyInit && easySetopt && easyPerform && easyGetinfo && easyCleanup && (curl = easyInit()) != NULL) {
+    CL_UpdateCurlInit();
+    if (!clCurl.ready) {
+        return qfalse;
+    }
+    easyInit = clCurl.easyInit;
+    easySetopt = clCurl.easySetopt;
+    easyPerform = clCurl.easyPerform;
+    easyGetinfo = clCurl.easyGetinfo;
+    easyCleanup = clCurl.easyCleanup;
+    if ((curl = easyInit()) != NULL) {
         easySetopt(curl, CLU_CURLOPT_URL, address);
         easySetopt(curl, CLU_CURLOPT_WRITEFUNCTION, CL_UpdateWrite);
         easySetopt(curl, CLU_CURLOPT_WRITEDATA, sink);
@@ -369,7 +407,6 @@ static qboolean CL_UpdateHttpGet(const char* address, clUpdateSink_t* sink, int 
         }
         easyCleanup(curl);
     }
-    dlclose(lib);
     return ok;
 }
 #endif
@@ -1433,6 +1470,9 @@ void CL_UpdateApplyOnExit(void) {
 }
 
 void CL_UpdateInit(void) {
+#ifndef _WIN32
+    CL_UpdateCurlInit();
+#endif
     cl_checkUpdates = Cvar_Get("cl_checkUpdates", "1", CVAR_ARCHIVE);
     Cvar_Get("cl_updateVersion", "", CVAR_ROM);
     Cvar_Get("cl_updateStatus", "", CVAR_ROM);
