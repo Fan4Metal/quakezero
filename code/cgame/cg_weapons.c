@@ -2524,7 +2524,9 @@ static void CG_ShotgunPattern(vec3_t origin, vec3_t origin2, int seed, int other
     vec3_t forward, right, up;
 
     VectorSubtract(origin2, origin, forward);
-    VectorNormalize(forward);
+    if (VectorNormalize(forward) == 0.0f) {
+        return;
+    }
     PerpendicularVector(right, forward);
     CrossProduct(forward, right, up);
 

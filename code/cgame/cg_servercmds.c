@@ -179,6 +179,7 @@ static void CG_ParseScores_Tdm(void) {
         score_t *sp = &cg.scores[n];
         sp->client = atoi(CG_Argv(i++));
         sp->team = atoi(CG_Argv(i++));
+        sp->team = CG_ValidTeam(sp->team);
         sp->score = atoi(CG_Argv(i++));
         sp->ping = atoi(CG_Argv(i++));
         sp->time = atoi(CG_Argv(i++));
@@ -212,6 +213,7 @@ static int CG_ParseScoreEntries_Ca(int i, int n) {
         score_t *sp = &cg.scores[n];
         sp->client = atoi(CG_Argv(i++));
         sp->team = atoi(CG_Argv(i++));
+        sp->team = CG_ValidTeam(sp->team);
         sp->score = atoi(CG_Argv(i++));
         sp->ping = atoi(CG_Argv(i++));
         sp->time = atoi(CG_Argv(i++));
@@ -268,6 +270,7 @@ static void CG_ParseScores_Ctf(void) {
         score_t *sp = &cg.scores[n];
         sp->client = atoi(CG_Argv(i++));
         sp->team = atoi(CG_Argv(i++));
+        sp->team = CG_ValidTeam(sp->team);
         sp->score = atoi(CG_Argv(i++));
         sp->ping = atoi(CG_Argv(i++));
         sp->time = atoi(CG_Argv(i++));
@@ -312,6 +315,7 @@ static void CG_ParseScores_Ft(void) {
         score_t *sp = &cg.scores[n];
         sp->client = atoi(CG_Argv(i++));
         sp->team = atoi(CG_Argv(i++));
+        sp->team = CG_ValidTeam(sp->team);
         sp->score = atoi(CG_Argv(i++));
         sp->ping = atoi(CG_Argv(i++));
         sp->time = atoi(CG_Argv(i++));
@@ -543,6 +547,9 @@ void CG_ParseServerinfo(void) {
     cgs.adtouchScoreBonus = atoi(Info_ValueForKey(info, "g_adtouchScoreBonus"));
     cgs.freezeRoundDelay = atoi(Info_ValueForKey(info, "g_freezeRoundDelay"));
     cgs.maxclients = atoi(Info_ValueForKey(info, "sv_maxclients"));
+    if (cgs.maxclients < 0 || cgs.maxclients > MAX_CLIENTS) {
+        cgs.maxclients = MAX_CLIENTS;
+    }
     cgs.timeoutCount = atoi(Info_ValueForKey(info, "g_timeoutCount"));
     cgs.timelimit_overtime = atoi(Info_ValueForKey(info, "g_overtime"));
     cgs.itemHeight = atoi(Info_ValueForKey(info, "g_itemHeight"));
@@ -1762,7 +1769,7 @@ static void CG_ServerCommand(void) {
         Q_strncpyz(text, CG_Argv(1), MAX_SAY_TEXT);
         CG_RemoveChatEscapeChar(text);
         CG_Printf("%s\n", text);
-        CG_AddChat(text, 0, atoi(CG_Argv(2)) * 1000);
+        CG_AddChat(text, 0, Com_Clamp(0, 3600, atoi(CG_Argv(2))) * 1000);
         return;
     }
 

@@ -157,7 +157,7 @@ static void CG_SetClientTalking(int clientNum, int talking) {
 cg_t cg;
 cgs_t cgs;
 centity_t cg_entities[MAX_GENTITIES];
-weaponInfo_t cg_weapons[MAX_WEAPONS];
+weaponInfo_t cg_weapons[CG_NET_INDEXES];
 itemInfo_t cg_items[MAX_ITEMS];
 
 vmCvar_t cg_railTrailTime;

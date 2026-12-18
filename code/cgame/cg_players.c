@@ -800,6 +800,7 @@ static qboolean CG_BuildClientInfo(int clientNum, const char* configstring, clie
     newInfo.wins = atoi(Info_ValueForKey(configstring, "w"));
     newInfo.losses = atoi(Info_ValueForKey(configstring, "l"));
     newInfo.team = atoi(Info_ValueForKey(configstring, "t"));
+    newInfo.team = CG_ValidTeam(newInfo.team);
     newInfo.teamTask = atoi(Info_ValueForKey(configstring, "tt"));
     newInfo.teamLeader = atoi(Info_ValueForKey(configstring, "tl"));
     newInfo.ready = (Info_ValueForKey(configstring, "rp")[0] != '0') ? qtrue : qfalse;
