@@ -1862,7 +1862,7 @@ void CG_DrawWeaponBar(void) {
     int isSpectating;
     int lowAmmoThreshold;
     vec4_t colorNormal = { 1.0f, 1.0f, 1.0f, 1.0f };
-    vec4_t colorLow    = { 1.0f, 0.8f, 0.2f, 0.8f };
+    vec4_t colorLow    = { 1.0f, 0.8f, 0.2f, 1.0f };
     vec4_t colorEmpty   = { 1.0f, 0.0f, 0.0f, 0.8f };
 
     if (cg.predictedPlayerState.stats[STAT_HEALTH] <= 0) {
@@ -1929,8 +1929,6 @@ void CG_DrawWeaponBar(void) {
         CG_SetWidescreen(WIDESCREEN_CENTER);
     }
 
-    lowAmmoThreshold = (int)cg_lowAmmoWeaponBarWarning.value;
-
     for (i = WP_MACHINEGUN; i < WP_NUM_WEAPONS; i++) {
         qboolean hasWeapon;
         qhandle_t icon;
@@ -1980,9 +1978,15 @@ void CG_DrawWeaponBar(void) {
 
                 Com_sprintf(ammoStr, sizeof(ammoStr), "%i", ammo);
 
-                if (ammo == 0) {
+                if (isSpectating) {
+                    colorNormal[3] = i == selectedWeapon ? 1.0f : 0.6f;
+                    colorLow[3] = i == selectedWeapon ? 1.0f : 0.6f;
+                    colorEmpty[3] = i == selectedWeapon ? 0.6f : 0.4f;
+                }
+                lowAmmoThreshold = (int)((float)maxAmmoStandard[i] * cg_lowAmmoWarningPercentile.value);
+                if (ammo == 0 && cg_lowAmmoWeaponBarWarning.integer) {
                     ammoColor = &colorEmpty;
-                } else if (lowAmmoThreshold > 0 && ammo < lowAmmoThreshold) {
+                } else if (ammo < lowAmmoThreshold && cg_lowAmmoWeaponBarWarning.value == 2.0f) {
                     ammoColor = &colorLow;
                 } else {
                     ammoColor = &colorNormal;

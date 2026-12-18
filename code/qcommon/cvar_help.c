@@ -221,7 +221,10 @@ static const cvarHelp_t cvarHelp[] = {
                            HV("2") "Small"},
     {"cg_lowAmmoWarningPercentile", "ammo, as a fraction of the most a weapon holds, below which it counts as low"},
     {"cg_lowAmmoWarningSound", "sound when your ammo runs low; 1 and 2 are two sounds, 0 is none"},
-    {"cg_lowAmmoWeaponBarWarning", "marks the weapons low on ammo in the weapon bar"},
+    {"cg_lowAmmoWeaponBarWarning", "marks ammo in the weapon bar\n"
+                                   HV("0") "No marks\n"
+                                   HV("1") "Red when a weapon is out of ammo\n"
+                                   HV("2") "Also yellow when it has less than " HC("cg_lowAmmoWarningPercentile") " of its full ammo (default)"},
     {"cg_weaponBar", "weapon bar\n"
                      HV("0") "Off\n"
                      HV("1") "On the left\n"
