@@ -6,9 +6,16 @@ Quake Zero se basa en el trabajo de la comunidad de Quake. Gracias a quienes han
 
 ## Upstream projects / Proyectos de origen
 
-- [ioquake3](https://github.com/ioquake/ioq3) — engine foundation / base del motor.
-- [ioquakelive](https://github.com/tjone270/ioquakelive), Thomas Jones — starting point / punto de partida del proyecto.
-- [Quake3e](https://github.com/ec-/Quake3e) and [CPMA](https://playmorepromode.com/) — upstream contributions / aportes incorporados al proyecto.
+- [ioquake3](https://github.com/ioquake/ioq3) — Base engine. See the [original ioquake3 README](docs/ioquake3-README.md). / Motor base. Ver el [README original de ioquake3](docs/ioquake3-README.md).
+- [ioquakelive](https://github.com/tjone270/ioquakelive) (Thomas Jones) — Starting point for Quake Zero. / Punto de partida de Quake Zero.
+- [Quake3e](https://github.com/ec-/Quake3e) — Vulkan and OpenGL renderers. / Renderers de Vulkan y OpenGL.
+
+## Mods and references / Mods y referencias
+
+- [CPMA](https://playmorepromode.com/) — Extended colour codes, demo recording indicator and UI animations. / Códigos de color extendidos, indicador de grabación de demos y animaciones de la interfaz.
+- [CNQ3](https://playmorepromode.com/cnq3) — Console style (`con_style 1`). / Estilo de la consola (`con_style 1`).
+- [OSP2-BE](https://github.com/diwoq/OSP2-BE) — Lightning Gun styles 7–14 (`cg_lightningStyle`) and hit sounds. / Estilos de la LG del 7 al 14 (`cg_lightningStyle`) y hitsounds.
+- [WolfcamQL](https://github.com/brianmt/wolfcamql) — Weapon transparency (`cg_drawGun 3`). / Transparencia del arma (`cg_drawGun 3`).
 
 ## Contributors / Colaboradores
 

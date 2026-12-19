@@ -60,6 +60,7 @@ See [BUILDING.md](BUILDING.md) for Windows, Linux and macOS build instructions. 
 ## Credits and license
 
 Quake Zero began as a fork of [Thomas Jones' ioquakelive](https://github.com/tjone270/ioquakelive) and uses ioquake3 as its engine foundation. The name refers to the original announcement of Quake Live at QuakeCon 2007. See [CREDITS.md](CREDITS.md) for contributors and upstream projects.
+This repository also includes the [original ioquake3 README](docs/ioquake3-README.md).
 
 The game code is licensed under the [GNU GPL v2](COPYING.txt). Third-party components retain their licenses. The proprietary Quake Live data is not included or covered by this license. Quake Zero is not an official id Software or Bethesda release.
 
@@ -124,6 +125,7 @@ Las instrucciones para Windows, Linux y macOS están en [BUILDING.md](BUILDING.m
 ### Créditos y licencia
 
 Quake Zero nació como un fork de [ioquakelive de Thomas Jones](https://github.com/tjone270/ioquakelive) y utiliza ioquake3 como base del motor. Su nombre hace referencia al anuncio original de Quake Live en QuakeCon 2007. Consulta [CREDITS.md](CREDITS.md) para conocer los colaboradores y proyectos de origen.
+Este repositorio también incluye el [README original de ioquake3](docs/ioquake3-README.md).
 
 El código del juego se distribuye bajo la [GNU GPL v2](COPYING.txt). Los componentes de terceros conservan sus licencias. Los archivos propietarios de Quake Live no se incluyen ni están cubiertos por esta licencia. Quake Zero no es una versión oficial de id Software ni de Bethesda.
 
