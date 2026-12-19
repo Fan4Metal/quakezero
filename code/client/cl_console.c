@@ -1213,7 +1213,7 @@ void Con_Init(void) {
     Cvar_CheckRange(con_style, 0, 1, qtrue);
 
     con_drawHelp = Cvar_Get("con_drawHelp", "1", CVAR_ARCHIVE);
-    con_suggestions = Cvar_Get("con_suggestions", "1", CVAR_ARCHIVE);
+    con_suggestions = Cvar_Get("con_suggestions", "0", CVAR_ARCHIVE);
     Cvar_SetHelp("con_suggestions", "show command and variable matches after two characters (Tab / Shift+Tab to cycle)");
     Cvar_CheckRange(con_drawHelp, 0, DRAWHELP_MAX, qtrue);
 
