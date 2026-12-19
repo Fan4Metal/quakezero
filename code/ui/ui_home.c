@@ -660,6 +660,9 @@ static struct {
     float friendsScrollGrab;
     float friendsContent;
     float friendsView;
+    float friendsX;
+    float friendsY;
+    float friendsW;
 } hr;
 
 static qboolean UI_Home_ParseBgColor(const char* s, byte* out) {
@@ -998,6 +1001,12 @@ static const char* UI_Home_FriendDoing(const uiFriend_t* f) {
     }
 }
 
+static float HR_ThumbHeight(void) {
+    float thumb = hr.friendsView * hr.friendsView / hr.friendsContent;
+
+    return thumb < 16.0f ? 16.0f : thumb;
+}
+
 static void UI_Home_DrawFriends(float x, float y, float w, float h) {
     static const vec4_t rowOver = {30 / 255.0f, 30 / 255.0f, 30 / 255.0f, 1.0f};
     static const vec4_t inQuake = {1.0f, 1.0f, 0.0f, 1.0f};
@@ -1010,6 +1019,9 @@ static void UI_Home_DrawFriends(float x, float y, float w, float h) {
 
     hr.friendsContent = hvf.count * HM_FRIEND_H;
     hr.friendsView = h;
+    hr.friendsX = x;
+    hr.friendsY = y;
+    hr.friendsW = w;
     if (hr.friendsScroll > hvf.count * HM_FRIEND_H - h) {
         hr.friendsScroll = hvf.count * HM_FRIEND_H - h;
     }
@@ -1076,7 +1088,7 @@ static void UI_Home_DrawFriends(float x, float y, float w, float h) {
     }
     if (hr.friendsContent > h) {
         float height = hvf.count * HM_FRIEND_H;
-        float thumb = h * h / height;
+        float thumb = HR_ThumbHeight();
         float pos = (h - thumb) * hr.friendsScroll / (height - h);
 
         SM_Hit(x + w - SM_Len(4.0f), y, SM_Len(4.0f), h, HM_HIT_FRIEND_TRACK, 0, NULL);
@@ -1151,11 +1163,8 @@ void UI_Home_Paint(void) {
         if (!trap_Key_IsDown(K_MOUSE1)) {
             hr.friendsScrollDrag = qfalse;
         } else if (hr.friendsContent > hr.friendsView) {
-            float thumbH = hr.friendsView * hr.friendsView / hr.friendsContent;
+            float thumbH = HR_ThumbHeight();
 
-            if (thumbH < 16) {
-                thumbH = 16;
-            }
             hr.friendsScroll =
                 HR_ClampScroll(hr.friendsScroll + (smMY - hr.friendsScrollGrab) * (hr.friendsContent - hr.friendsView) / (hr.friendsView - thumbH));
             hr.friendsScrollGrab = smMY;
@@ -1201,7 +1210,8 @@ qboolean UI_Home_HandleKey(int key) {
         hm2.menu = HM_MENU_MAIN;
         return qtrue;
     }
-    if (hm2.menu == HM_MENU_MAIN && hr.panel == 0 && (key == K_MWHEELUP || key == K_MWHEELDOWN)) {
+    if (hm2.menu == HM_MENU_MAIN && hr.panel == 0 && (key == K_MWHEELUP || key == K_MWHEELDOWN) &&
+        smMX >= hr.friendsX && smMX < hr.friendsX + hr.friendsW && smMY >= hr.friendsY && smMY < hr.friendsY + hr.friendsView) {
         float step = key == K_MWHEELUP ? -3 * HM_FRIEND_H : 3 * HM_FRIEND_H;
 
         hr.friendsScroll = HR_ClampScroll(hr.friendsScroll + step);
