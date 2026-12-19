@@ -285,7 +285,7 @@ static const cvarHelp_t cvarHelp[] = {
     {"cg_drawSpecMessages", "shows the spectator messages"},
     {"cg_drawDemoHUD", "draws the HUD while playing demos"},
     {"cg_drawVersion", "draws the Quake Zero version, faint, in the lower right corner"},
-    {"cg_drawProfileImages", "shows players' Steam profile pictures where the HUD has them"},
+    {"cg_drawProfileImages", "shows players' Steam profile pictures where the HUD has them; 0 also leaves the chat and the console without pictures"},
     {"cg_drawCheckpointRemaining", "race: shows how many checkpoints are left once three or fewer are"},
     {"cg_drawTieredArmorAvailability", "shows the tiered armor state in the HUD"},
     {"cg_useItemMessage", "message when you use an item\n"
