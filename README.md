@@ -49,7 +49,7 @@ gh attestation verify quakezero-setup-windows-x64.exe -R foressssst/quakezero
 
 Replace the filename with the installer you downloaded. An attestation verifies provenance, not the absence of vulnerabilities.
 
-The launcher verifies downloads with SHA-256 hashes and, starting with the 4.0.0 previews, verifies Ed25519 signatures on release manifests. The game source is public; the launcher is currently maintained in a separate private repository. Releases and updates use GitHub and Cloudflare. Quake Club provides integrated services such as servers, matches, profiles, demos and news.
+The launcher verifies downloads with SHA-256 hashes and, starting with the 4.0.0 previews, verifies Ed25519 signatures on release manifests. The source code for both the game and the [launcher](https://github.com/foressssst/quakezero-launcher) is public. Releases and updates use GitHub and Cloudflare. Quake Club provides integrated services such as servers, matches, profiles, demos and news.
 
 Download from official releases and investigate browser, SmartScreen or antivirus warnings before running a file. Manifest signatures and Windows executable code signing are separate protections.
 
@@ -114,7 +114,7 @@ gh attestation verify quakezero-setup-windows-x64.exe -R foressssst/quakezero
 
 Reemplaza el nombre por el del instalador que descargaste. Una attestation verifica la procedencia, no la ausencia de vulnerabilidades.
 
-El launcher verifica las descargas mediante hashes SHA-256 y, desde las previews de la 4.0.0, la firma Ed25519 de los manifiestos de cada versión. El código del juego es público; el del launcher se mantiene actualmente en un repositorio privado aparte. Las versiones y actualizaciones utilizan GitHub y Cloudflare. Quake Club proporciona servicios integrados como servidores, partidas, perfiles, demos y noticias.
+El launcher verifica las descargas mediante hashes SHA-256 y, desde las previews de la 4.0.0, la firma Ed25519 de los manifiestos de cada versión. El código fuente del juego y del [launcher](https://github.com/foressssst/quakezero-launcher) es público. Las versiones y actualizaciones utilizan GitHub y Cloudflare. Quake Club proporciona servicios integrados como servidores, partidas, perfiles, demos y noticias.
 
 Descarga el juego desde las releases oficiales y revisa las advertencias del navegador, SmartScreen o antivirus antes de ejecutar un archivo. La firma del manifiesto y la de los ejecutables de Windows son protecciones distintas.
 

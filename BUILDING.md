@@ -118,7 +118,7 @@ The [build workflow](.github/workflows/build.yml) and [Intel macOS workflow](.gi
 | `misc/msvc` | Visual Studio solution |
 | `.github/workflows` | Build and release workflows |
 
-The launcher is maintained in a separate private repository and distributed with official releases.
+The launcher is maintained in [quakezero-launcher](https://github.com/foressssst/quakezero-launcher) and ships with official releases of Quake Zero.
 
 ## Español
 
@@ -241,6 +241,6 @@ Los workflows [build.yml](.github/workflows/build.yml) y [macos-intel.yml](.gith
 | `misc/msvc` | Solución de Visual Studio |
 | `.github/workflows` | Compilación y publicación de versiones |
 
-El launcher se mantiene en un repositorio privado aparte y se distribuye junto con las versiones oficiales.
+El launcher se mantiene en [quakezero-launcher](https://github.com/foressssst/quakezero-launcher) y se distribuye con las versiones oficiales de Quake Zero.
 
 </details>
