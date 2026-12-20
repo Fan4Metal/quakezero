@@ -1821,6 +1821,7 @@ extern vmCvar_t cg_enemyUpperColor;
 extern vmCvar_t cg_teamOutline;
 extern vmCvar_t cg_teamOutlineColor;
 extern vmCvar_t cg_teamOutlineEdge;
+extern vmCvar_t cg_freezeTotals;
 extern vmCvar_t cg_enemyOutline;
 extern vmCvar_t cg_enemyOutlineColor;
 extern vmCvar_t cg_enemyOutlineEdge;

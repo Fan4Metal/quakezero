@@ -228,6 +228,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_HUD, "Health Color Levels", "cg_healthColorLevels", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Use red, yellow and white thresholds for health colors and teammate markers.", 0},
     {ST_TAB_HUD, "Low Health Threshold", "cg_healthLow", ST_RANGE, 0.0f, 200.0f, 1.0f, NULL, 0, "Red when a hit of this damage or less would be lethal with the current health and armor.", 0},
     {ST_TAB_HUD, "Mid Health Threshold", "cg_healthMid", ST_RANGE, 0.0f, 300.0f, 1.0f, NULL, 0, "White when the damage needed for a lethal hit reaches this value. Values between the thresholds are yellow.", 0},
+    {ST_TAB_HUD, "Freeze Tag Totals", "cg_freezeTotals", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Show the total score and thaws of each team on the Freeze Tag scoreboard.", 0},
     {ST_TAB_HUD, "Draw FPS", "cg_drawfps", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Display the frames per second in which the game is rendered.", 0},
     {ST_TAB_HUD, "Draw Lagometer", "cg_lagometer", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_cg_lagometer, 3, "Display a network performance graph to monitor ping and packet loss.", 0},
     {ST_TAB_HUD, "Draw Rewards", "cg_drawrewards", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Display reward notifications when you receive a medal, such as 'Impressive'.", 0},
