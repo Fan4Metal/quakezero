@@ -651,6 +651,10 @@ typedef struct {
 
     qboolean showJoinMenu;
     qboolean resumeSpectating;
+    followTarget_t followTarget;
+    qboolean pendingFollow;
+    int followRetryTime;
+    int followLostUntil;
 
     int complaintClient;
     int complaintEndTime;
@@ -1765,6 +1769,7 @@ extern vmCvar_t cg_screenDamage_Self;
 extern vmCvar_t cg_screenDamage_Team;
 extern vmCvar_t cg_spectating;
 extern vmCvar_t cg_keepSpec;
+extern vmCvar_t cg_specAutoFollow;
 extern vmCvar_t cg_specItemTimers;
 extern vmCvar_t cg_specItemTimersSize;
 extern vmCvar_t cg_specItemTimersX;
@@ -2383,6 +2388,8 @@ qboolean trap_R_inPVS(const vec3_t p1, const vec3_t p2);
 void trap_GetGlconfig(glconfig_t* glconfig);
 
 void trap_GetGameState(gameState_t* gamestate);
+void trap_GetFollowTarget(followTarget_t* target);
+void trap_SetFollowTarget(const followTarget_t* target);
 
 void trap_GetCurrentSnapshotNumber(int* snapshotNumber, int* serverTime);
 
