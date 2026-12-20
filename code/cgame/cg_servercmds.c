@@ -433,8 +433,8 @@ static void CG_ParseSmScores(void) {
         sp->score = atoi(CG_Argv(i++));
         sp->ping = atoi(CG_Argv(i++));
         sp->time = atoi(CG_Argv(i++));
-        i++;
-        i++;
+        sp->captures = atoi(CG_Argv(i++));
+        sp->alive = atoi(CG_Argv(i++));
         sp->frags = atoi(CG_Argv(i++));
         sp->deaths = atoi(CG_Argv(i++));
         sp->net = sp->frags - sp->deaths;
