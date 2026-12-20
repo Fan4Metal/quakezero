@@ -430,10 +430,15 @@ static const cvarHelp_t cvarHelp[] = {
     {"s_ambient", "the maps' ambient sounds"},
 
     {"cg_forceEnemyModel", "model every enemy is drawn with; empty for their own"},
-    {"cg_forceEnemySkin", "skin every enemy is drawn with, over " HC("cg_forceEnemyModel") " or their own model\n"
-                          HV("bright") "A flat skin in your enemy colours\n"
-                          HV("sport") "The sport skin\n"
-                          "Empty leaves each of them their own."},
+    {"cg_forceEnemySkin", "Sets the skin for all enemies, with or without " HC("cg_forceEnemyModel") ".\n"
+                          HV("red") "Red team skin\n"
+                          HV("blue") "Blue team skin\n"
+                          HV("bright") "Flat skin in your chosen enemy colours\n"
+                          HV("sport") "Sport skin\n"
+                          HV("sport_red") "Red sport skin\n"
+                          HV("sport_blue") "Blue sport skin\n"
+                          HV("fb") "Single unlit colour (fullbright), as with " HC("cg_fullbright") " 1\n"
+                          "Leave empty to keep each enemy's own skin."},
     {"cg_fullbright", "1 uses the fullbright skin on enemy players"},
     {"cg_forceTeamModel", "model every teammate is drawn with; empty for their own"},
     {"cg_forceTeamSkin", "skin every teammate is drawn with, like " HC("cg_forceEnemySkin")},
