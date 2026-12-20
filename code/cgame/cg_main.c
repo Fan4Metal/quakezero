@@ -2237,6 +2237,15 @@ static void CG_RegisterGraphics(void) {
     cgs.media.ringFlashModel = trap_R_RegisterModel("models/weaphits/ring02.md3");
     cgs.media.dishFlashModel = trap_R_RegisterModel("models/weaphits/boom01.md3");
     cgs.media.teleportEffectModel = trap_R_RegisterModel("models/powerups/pop.md3");
+    {
+        qtime_t now;
+
+        trap_RealTime(&now);
+        cgs.media.santaHatModel = 0;
+        if (now.tm_mon == 11 && now.tm_mday >= 20 && now.tm_mday <= 28) {
+            cgs.media.santaHatModel = trap_R_RegisterModel("models/qz/gorro/gorro.md3");
+        }
+    }
 
     cgs.media.kamikazeEffectModel = trap_R_RegisterModel("models/weaphits/kamboom2.md3");
     cgs.media.kamikazeShockWave = trap_R_RegisterModel("models/weaphits/kamwave.md3");

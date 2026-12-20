@@ -454,6 +454,7 @@ typedef struct {
 
     qhandle_t headModel;
     qhandle_t headSkin;
+    int santaHat;
 
     qhandle_t modelIcon;
 
@@ -1044,6 +1045,7 @@ typedef struct {
     qhandle_t bloodExplosionShader;
 
     qhandle_t teleportEffectModel;
+    qhandle_t santaHatModel;
     qhandle_t teleportEffectShader;
 
     qhandle_t kamikazeEffectModel;
