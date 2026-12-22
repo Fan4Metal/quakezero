@@ -1812,6 +1812,7 @@ extern vmCvar_t cg_useItemMessage;
 extern vmCvar_t cg_useItemWarning;
 extern vmCvar_t cg_obituaryRowSize;
 extern vmCvar_t cg_obituaryDirectHit;
+extern vmCvar_t cg_obituaryHighlight;
 extern vmCvar_t s_announcerVolume;
 extern vmCvar_t s_killBeepVolume;
 extern vmCvar_t s_playSoundVolume;

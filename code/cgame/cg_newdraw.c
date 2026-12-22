@@ -3182,7 +3182,7 @@ static void CG_DrawPlayerObit(rectDef_t *rect, float scale) {
 
             band[3] = obitColor[3] * OBIT_BAND_ALPHA;
             CG_FillRect(left - padX, bandTop, bandW, bandH, band);
-            if (cg.obituaries[i].localEvent) {
+            if (cg_obituaryHighlight.integer && cg.obituaries[i].localEvent) {
                 vec4_t border = {1.0f, 0.0f, 0.0f, 1.0f};
                 border[3] = obitColor[3] * OBIT_BORDER_ALPHA;
                 CG_DrawRect(left - padX, bandTop, bandW, bandH, 1.0f, border);
