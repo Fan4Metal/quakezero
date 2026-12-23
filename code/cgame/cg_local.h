@@ -1862,6 +1862,7 @@ extern vmCvar_t cg_brightWeaponsOutline;
 extern vmCvar_t cg_brightWeaponsOutlineColor;
 extern vmCvar_t cg_brightWeaponsOutlineEdge;
 extern vmCvar_t ch_chatLines;
+extern vmCvar_t ch_chatScale;
 extern vmCvar_t ch_drawLocalTime;
 extern vmCvar_t ch_drawSpectators;
 extern vmCvar_t ch_drawTargetStatus;

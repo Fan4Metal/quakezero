@@ -253,6 +253,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_HUD, "Direct Hits in Kill Feed", "cg_obituaryDirectHit", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Mark direct rocket, grenade and BFG hits with an arrow over the weapon icon.", 1},
     {ST_TAB_HUD, "Highlight Your Kills", "cg_obituaryHighlight", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Draw a red border around your own kills and deaths in the kill feed.", 1},
     {ST_TAB_HUD, "Animated Chat", "ch_animatescroll", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Chat lines, item pickups and the name under your crosshair fade and slide in and out instead of popping.", 1},
+    {ST_TAB_HUD, "Chat Size", "ch_chatscale", ST_RANGE, 0.5f, 2.0f, 0.1f, NULL, 0, "Size of the chat text and its history. 1 is the standard size.", 1},
     {ST_TAB_HUD, "Chat Lines", "ch_chatlines", ST_RANGE, 1.0f, 10.0f, 1.0f, NULL, 0, NULL, 1},
     {ST_TAB_HUD, "Animated Medals", "ch_animaterewardicons", ST_SELECT, 0.0f, 2.0f, 0.0f, stOpts_ch_animaterewardicons, 3, "How a medal animates when you earn one: still, played once, or looped.", 1},
     {ST_TAB_HUD, "Typing Balloon Animation", "cg_animatechatballoon", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Animate the balloon over players who are typing.", 1},

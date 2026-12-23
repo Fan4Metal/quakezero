@@ -1608,6 +1608,7 @@ static const cvarHelp_t cvarHelp[] = {
                          "lines come and go, and fade out; "
                          "the chat history and the chat behind the scoreboard come and go the same way"},
     {"ch_chatLines", "lines of chat shown with " HC("ch_animateScroll")},
+    {"ch_chatScale", "size of the chat text and its history, from 0.5 to 2; 1 is the standard size"},
     {"cg_zoomAnimationTime", "milliseconds the zoom takes to go in or out, up to 500"},
     {"cl_gametypeConfig", "automatically executes the corresponding game mode config when loading a map, "
                           "if the file exists in baseqz: ffa.cfg, duel.cfg, race.cfg, tdm.cfg, ca.cfg, ctf.cfg, "
