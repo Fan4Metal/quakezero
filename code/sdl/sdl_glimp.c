@@ -1087,6 +1087,7 @@ static qboolean GLimp_StartDriverAndSetMode(int mode, int fullscreen, qboolean n
     if (!SDL_WasInit(SDL_INIT_VIDEO)) {
         const char* driverName;
 
+        SDL_SetHint(SDL_HINT_MAC_PRESS_AND_HOLD, "0");
         if (!SDL_Init(SDL_INIT_VIDEO)) {
             ri.Printf(PRINT_ALL, "SDL_Init( SDL_INIT_VIDEO ) FAILED (%s)\n", SDL_GetError());
             return qfalse;
