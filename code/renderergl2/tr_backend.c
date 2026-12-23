@@ -310,6 +310,18 @@ void RB_BeginDrawingView(void) {
     }
 }
 
+static qboolean RB_SpritesMerge(const shader_t* shader, int entityNum, int oldEntityNum) {
+    const refEntity_t *a, *b;
+
+    if (shader->remappedShader)
+        shader = shader->remappedShader;
+    if (!shader->spriteMergable || entityNum == REFENTITYNUM_WORLD || oldEntityNum == REFENTITYNUM_WORLD || oldEntityNum < 0)
+        return qfalse;
+    a = &backEnd.refdef.entities[entityNum].e;
+    b = &backEnd.refdef.entities[oldEntityNum].e;
+    return a->reType == RT_SPRITE && b->reType == RT_SPRITE && a->shaderTime == b->shaderTime && a->renderfx == b->renderfx;
+}
+
 void RB_RenderDrawSurfList(drawSurf_t* drawSurfs, int numDrawSurfs) {
     shader_t *shader = NULL, *oldShader;
     int fogNum, oldFogNum;
@@ -353,7 +365,7 @@ void RB_RenderDrawSurfList(drawSurf_t* drawSurfs, int numDrawSurfs) {
         R_DecomposeSort(drawSurf->sort, &entityNum, &shader, &fogNum, &dlighted, &pshadowed);
         cubemapIndex = drawSurf->cubemapIndex;
 
-        if (shader != NULL && (shader != oldShader || fogNum != oldFogNum || dlighted != oldDlighted || pshadowed != oldPshadowed || cubemapIndex != oldCubemapIndex || (entityNum != oldEntityNum && !shader->entityMergable))) {
+        if (shader != NULL && (shader != oldShader || fogNum != oldFogNum || dlighted != oldDlighted || pshadowed != oldPshadowed || cubemapIndex != oldCubemapIndex || (entityNum != oldEntityNum && !shader->entityMergable && !RB_SpritesMerge(shader, entityNum, oldEntityNum)))) {
             if (oldShader != NULL) {
                 RB_EndSurface();
             }
