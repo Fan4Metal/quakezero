@@ -909,6 +909,14 @@ static float fons__getVertAlign(FONScontext *stash, FONSfont *font, int align, s
     return 0.0f;
 }
 
+static const char *fons__textEnd(const char *str, const char *end) {
+    const char *stop = str;
+
+    while (*stop && stop != end)
+        stop++;
+    return stop;
+}
+
 int fonsTextIterInit(FONScontext *stash, FONStextIter *iter, float x, float y, const char *str, const char *end, int bitmapOption) {
     FONSstate *state = fons__getState(stash);
     float width;
@@ -937,8 +945,7 @@ int fonsTextIterInit(FONScontext *stash, FONStextIter *iter, float x, float y, c
     }
     y += fons__getVertAlign(stash, iter->font, state->align, iter->isize);
 
-    if (end == NULL)
-        end = str + strlen(str);
+    end = fons__textEnd(str, end);
 
     iter->x = iter->nextx = x;
     iter->y = iter->nexty = y;
@@ -1204,8 +1211,7 @@ float fonsDrawText(FONScontext *stash, float x, float y, const char *str, const 
 
     scale = fons__scale(font, &font->font, (float)isize / 10.0f);
 
-    if (end == NULL)
-        end = str + strlen(str);
+    end = fons__textEnd(str, end);
 
     color = state->color;
     baseAlpha = state->color & 0xff000000u;
@@ -1321,8 +1327,7 @@ float fonsTextBounds(FONScontext *stash, float x, float y, const char *str, cons
     miny = maxy = y;
     startx = x;
 
-    if (end == NULL)
-        end = str + strlen(str);
+    end = fons__textEnd(str, end);
 
     str = R_Font_VisualOrder(str, &end, 1, fons__colorCode);
     for (; str != end; ++str) {
