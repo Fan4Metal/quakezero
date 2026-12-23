@@ -60,6 +60,7 @@ cvar_t* cl_timedemo;
 cvar_t* cl_timedemoLog;
 cvar_t* cl_autoRecordDemo;
 cvar_t* cl_gametypeConfig;
+cvar_t* cl_mapConfig;
 cvar_t* cl_matchAlerts;
 cvar_t* cl_videoFrameRate;
 cvar_t* cl_videoCrf;
@@ -4293,6 +4294,7 @@ void CL_Init(void) {
     cl_timedemoLog = Cvar_Get("cl_timedemoLog", "", CVAR_ARCHIVE);
     cl_autoRecordDemo = Cvar_Get("cl_autoRecordDemo", "0", CVAR_ARCHIVE);
     cl_gametypeConfig = Cvar_Get("cl_gametypeConfig", "0", CVAR_ARCHIVE);
+    cl_mapConfig = Cvar_Get("cl_mapConfig", "0", CVAR_ARCHIVE);
     cl_matchAlerts = Cvar_Get("cl_matchAlerts", "7", CVAR_ARCHIVE);
     cl_videoFrameRate = Cvar_Get("cl_videoFrameRate", "60", CVAR_ARCHIVE);
     cl_videoCrf = Cvar_Get("cl_videoCrf", "16", CVAR_ARCHIVE);

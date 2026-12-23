@@ -1074,6 +1074,9 @@ static qboolean FS_IsLocalConfig(const char* filename) {
 	    !strcmp(filename, "repconfig.cfg")) {
 		return qtrue;
 	}
+	if (!Q_stricmpn(filename, "mapConfig-", 10)) {
+		return qtrue;
+	}
 	for (i = 0; i < (int)ARRAY_LEN(modes); i++) {
 		if (!Q_stricmp(filename, modes[i])) {
 			return qtrue;

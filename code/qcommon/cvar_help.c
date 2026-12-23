@@ -1615,6 +1615,8 @@ static const cvarHelp_t cvarHelp[] = {
     {"cl_gametypeConfig", "automatically executes the corresponding game mode config when loading a map, "
                           "if the file exists in baseqz: ffa.cfg, duel.cfg, race.cfg, tdm.cfg, ca.cfg, ctf.cfg, "
                           "1f.cfg, ob.cfg, har.cfg, ft.cfg, dom.cfg, ad.cfg or rr.cfg"},
+    {"cl_mapConfig", "executes mapConfig-<map>.cfg before the map loads, if the file exists in baseqz, as in "
+                     "mapConfig-campgrounds.cfg; maps without a file of their own use mapConfig-default.cfg"},
     {"cg_drawCgaz", "displays a bar below the crosshair showing the angles at which speed can be gained while "
                     "strafing. grey indicates no gain, green indicates speed gain, bright green marks the optimal "
                     "angle and yellow indicates speed gain at wider angles. follows the server's movement rules"},
