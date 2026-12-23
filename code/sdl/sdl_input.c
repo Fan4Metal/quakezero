@@ -1221,12 +1221,27 @@ static void IN_SyncFocus(void) {
     }
 }
 
+static void IN_SyncTextInput(void) {
+    bool wanted = (Key_GetCatcher() & (KEYCATCH_CONSOLE | KEYCATCH_UI | KEYCATCH_MESSAGE)) ||
+                  clc.state == CA_DISCONNECTED || CL_IntroActive() || CL_DemoWindowOpen();
+
+    if (!SDL_window || wanted == SDL_TextInputActive(SDL_window)) {
+        return;
+    }
+    if (wanted) {
+        SDL_StartTextInput(SDL_window);
+    } else {
+        SDL_StopTextInput(SDL_window);
+    }
+}
+
 void IN_Frame(void) {
     static qboolean menuPointerSeen;
     qboolean loading;
 
     IN_JoyMove();
     IN_SyncFocus();
+    IN_SyncTextInput();
 
 #ifdef _WIN32
     IN_WinKeyFrame();
@@ -1576,7 +1591,7 @@ void IN_Init(void* windowData) {
     SDL_SetEventEnabled(SDL_EVENT_DROP_FILE, true);
 #endif
 
-    SDL_StartTextInput(SDL_window);
+    IN_SyncTextInput();
 
     SDL_AddEventWatch(IN_FocusWatch, NULL);
 #ifdef _WIN32
