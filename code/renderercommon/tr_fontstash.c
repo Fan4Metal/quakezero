@@ -736,7 +736,7 @@ static FONSglyph *fons__getGlyph(FONScontext *stash, FONSfont *font, unsigned in
             }
         }
     }
-    scale = fons__scale(font, &renderFont->font, size);
+    scale = fons__scale(renderFont->emSize ? renderFont : font, &renderFont->font, size);
     R_GetGlyphHMetrics(&renderFont->font, g, &advance, &lsb);
     R_GetGlyphBitmapBox(&renderFont->font, g, scale, scale, &x0, &y0, &x1, &y1);
     gw = x1 - x0 + pad * 2;
@@ -1220,6 +1220,7 @@ float fonsDrawText(FONScontext *stash, float x, float y, const char *str, const 
     }
     y += fons__getVertAlign(stash, font, state->align, isize);
 
+    str = R_Font_VisualOrder(str, &end, !literal, fons__colorCode);
     for (; str != end; ++str) {
         if (utf8state == 0 && stash->params.renderEmoji && (stash->params.flags & FONS_ZERO_TOPLEFT) &&
             fons__emojiLead(str)) {
@@ -1323,6 +1324,7 @@ float fonsTextBounds(FONScontext *stash, float x, float y, const char *str, cons
     if (end == NULL)
         end = str + strlen(str);
 
+    str = R_Font_VisualOrder(str, &end, 1, fons__colorCode);
     for (; str != end; ++str) {
         if (utf8state == 0 && stash->params.renderEmoji && (stash->params.flags & FONS_ZERO_TOPLEFT) &&
             fons__emojiLead(str)) {

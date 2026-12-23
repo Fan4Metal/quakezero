@@ -1,10 +1,12 @@
 #ifndef TR_FONT_FALLBACKS_H
 #define TR_FONT_FALLBACKS_H
 
+#define ARABIC_FALLBACK_FONT "fonts/notosansarabic-regular.ttf"
 
 static const char *fallbackFontPaths[] = {
     "fonts/notosans-regular.ttf",
     "fonts/notosans-latinext.ttf",
+    ARABIC_FALLBACK_FONT,
     "fonts/notosanssymbols-regular.ttf",
     "fonts/notosanssymbols2-regular.ttf",
     "fonts/notosansmath-regular.ttf",
@@ -56,6 +58,7 @@ static const char *fallbackFontPaths[] = {
     "fonts/notosansethiopic-regular.ttf",
     "fonts/notoemoji-regular.ttf",
     "fonts/droidsansfallbackfull.ttf",
+    "fonts/nanumgothic-regular.ttf",
 };
 
 #endif

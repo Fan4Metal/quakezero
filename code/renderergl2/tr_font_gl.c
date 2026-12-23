@@ -367,6 +367,8 @@ void R_InitFonts(void) {
 
     for (i = 0; i < (int)ARRAY_LEN(fallbackFontPaths); i++) {
         fallbackFontIds[i] = R_Font_LoadTTF(fallbackFontPaths[i], fallbackFontPaths[i]);
+        if (!strcmp(fallbackFontPaths[i], ARABIC_FALLBACK_FONT))
+            fonsSetFontEmSize(fontContext, fallbackFontIds[i]);
     }
 
     fontIndexToId[0] = (normal != FONS_INVALID) ? normal : 0;
