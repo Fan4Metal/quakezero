@@ -4545,12 +4545,6 @@ void CG_DrawActive(stereoFrame_t stereoView) {
 		return;
 	}
 
-	if (((cg.predictedPlayerState.pm_type == PM_DEAD ||
-	      cg.predictedPlayerState.pm_type == PM_FREEZE) && cg_zoomOutOnDeath.integer) ||
-	    cg.predictedPlayerState.pm_type == PM_INTERMISSION) {
-		cg.zoomed = qfalse;
-	}
-
 	CG_TileClear();
 
 	if (stereoView != STEREO_CENTER)

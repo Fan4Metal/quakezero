@@ -418,7 +418,29 @@ static void CG_ZoomRestart(void) {
     cg.zoomTime = cg.time + elapsed - duration;
 }
 
+static qboolean CG_ZoomBlocked(void) {
+    switch (cg.predictedPlayerState.pm_type) {
+        case PM_INTERMISSION:
+            return qtrue;
+        case PM_DEAD:
+        case PM_FREEZE:
+            return (qboolean)(cg_zoomOutOnDeath.integer != 0);
+        default:
+            return qfalse;
+    }
+}
+
+static void CG_ZoomCancel(void) {
+    if (cg.zoomed && CG_ZoomBlocked()) {
+        cg.zoomed = qfalse;
+        cg.zoomTime = cg.time - CG_ZoomAnimationTime();
+    }
+}
+
 void CG_ZoomDown_f(void) {
+    if (CG_ZoomBlocked()) {
+        return;
+    }
     if (cg_zoomToggle.integer) {
         cg.zoomed = !cg.zoomed;
         CG_ZoomRestart();
@@ -1191,6 +1213,7 @@ void CG_DrawActiveFrame(int serverTime, stereoFrame_t stereoView, qboolean demoP
         cg.renderingThirdPerson = qtrue;
     }
 
+    CG_ZoomCancel();
     CG_CalcViewValues();
 
     CG_SplitBeginFrame();
