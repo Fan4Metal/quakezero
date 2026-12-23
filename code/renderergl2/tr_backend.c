@@ -1258,12 +1258,12 @@ const void* RB_PostProcess(const void* data) {
 
             RB_ToneMap(srcFbo, srcBox, tr.screenScratchFbo, srcBox, autoExposure);
             FBO_FastBlit(tr.screenScratchFbo, srcBox, srcFbo, srcBox, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-        } else if (r_hdr->integer && r_cameraExposure->value != 0.0f) {
+        } else if (r_hdr->integer && r_cameraExposure->value != 1.0f) {
             vec4_t color;
 
             color[0] =
                 color[1] =
-                    color[2] = pow(2, r_cameraExposure->value);
+                    color[2] = pow(2, r_cameraExposure->value - 1.0f);
             color[3] = 1.0f;
 
             FBO_BlitFromTexture(tr.whiteImage, NULL, NULL, srcFbo, srcBox, NULL, color, GLS_SRCBLEND_DST_COLOR | GLS_DSTBLEND_ZERO);
