@@ -1287,11 +1287,12 @@ static void CL_DemoSeek(int pos) {
 	}
 }
 
-void CL_DemoSeekApply(void) {
+qboolean CL_DemoSeekApply(void) {
 	int target, ahead;
+	qboolean more = qfalse;
 
 	if (!clc.demoplaying || clc.state != CA_ACTIVE || cl_timedemo->integer) {
-		return;
+		return qfalse;
 	}
 	if (demoSeekTarget < 0 && demoPauses && !cl_freezeDemo->integer
 		&& Cvar_VariableIntegerValue("cg_demoSkipPauses")) {
@@ -1325,9 +1326,11 @@ void CL_DemoSeekApply(void) {
 			cl.serverTimeDelta += ahead;
 			cl.serverTime += ahead;
 			cl.oldServerTime = cl.serverTime;
+			more = !last;
 		}
 	}
 	Cvar_Set("cl_demoPos", va("%d", CL_DemoPos()));
+	return more;
 }
 
 static float CL_SeekSeconds(float fallback) {

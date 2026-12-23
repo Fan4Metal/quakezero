@@ -288,7 +288,7 @@ extern cvar_t* cl_showTimeDelta;
 extern cvar_t* cl_smoothClock;
 extern cvar_t* cl_freezeDemo;
 
-void CL_DemoSeekApply(void);
+qboolean CL_DemoSeekApply(void);
 void CL_DemoGamestate(void);
 void CL_DemoSnapshotRead(void);
 int CL_DemoSuspend(void);
