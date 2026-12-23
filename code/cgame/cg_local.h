@@ -143,6 +143,8 @@ typedef struct centity_s {
 
     int trailTime;
     int leadTrTime;
+    int shotLead;
+    qboolean shotBlocked;
     int dustTrailTime;
     int miscTime;
     int pickupFrame;
@@ -1863,6 +1865,7 @@ extern vmCvar_t cg_brightWeaponsOutlineColor;
 extern vmCvar_t cg_brightWeaponsOutlineEdge;
 extern vmCvar_t ch_chatLines;
 extern vmCvar_t ch_chatScale;
+extern vmCvar_t ch_predictLocalProjectiles;
 extern vmCvar_t ch_drawLocalTime;
 extern vmCvar_t ch_drawSpectators;
 extern vmCvar_t ch_drawTargetStatus;
@@ -1884,6 +1887,8 @@ extern vmCvar_t cg_demoName;
 extern vmCvar_t cg_rocketStyle;
 
 void CG_ProjectileLeadOffset(const centity_t* cent, vec3_t offset);
+void CG_LocalShotFired(void);
+void CG_LocalShotArrived(centity_t* cent);
 extern vmCvar_t cg_smoke_SG;
 extern vmCvar_t cg_specFov;
 extern vmCvar_t cg_specCrosshair;

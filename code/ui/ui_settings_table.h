@@ -356,6 +356,7 @@ static const stCvar_t stCvars[] = {
     {ST_TAB_WEAPONS, "Brass Ejections", "cg_brasstime", ST_SELECT, 0.0f, 0.0f, 0.0f, stOpts_cg_brasstime, 4, "The amount of time brass ejections remain in the worldspace.", 0},
     {ST_TAB_WEAPONS, "Impact Marks", "cg_impactmarktime", ST_SELECT, 0.0f, 10000.0f, 0.0f, stOpts_cg_impactmarktime, 4, "How long bullet holes and scorch marks stay on walls.", 0},
     {ST_TAB_WEAPONS, "Bubble Trail", "cg_bubbletrail", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Draw a bubble trail for weapon projectiles that travel underwater.", 0},
+    {ST_TAB_WEAPONS, "Instant Projectiles", "ch_predictlocalprojectiles", ST_BOOL, 0.0f, 1.0f, 0.0f, NULL, 0, "Draw your own rockets, plasma and BFG shots as soon as you fire, without waiting for the server.", 0},
     {ST_TAB_WEAPONS, "Plasma Style", "cg_plasmastyle", ST_SELECT, 1.0f, 2.0f, 0.0f, stOpts_cg_plasmastyle, 2, "Customize the plasma to either exclude or include a particle trail.", 0},
     {ST_TAB_WEAPONS, "Rocket Style", "cg_rocketstyle", ST_SELECT, 1.0f, 2.0f, 0.0f, stOpts_cg_rocketstyle, 2, "Customize the rocket explosion to either exclude or include a fire plume.", 0},
     {ST_TAB_WEAPONS, "Lightning Style", "cg_lightningstyle", ST_SELECT, 1.0f, 14.0f, 0.0f, stOpts_cg_lightningstyle, 14, "Customize the lightning gun stream effect, including Transparent and the OSP beams.", 0},

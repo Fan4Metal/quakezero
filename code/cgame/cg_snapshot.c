@@ -34,6 +34,7 @@ static void CG_ResetEntity(centity_t* cent) {
     if (cent->currentState.eType == ET_PLAYER) {
         CG_ResetPlayerEntity(cent);
     }
+    CG_LocalShotArrived(cent);
 }
 
 static void CG_TransitionEntity(centity_t* cent) {
@@ -58,6 +59,14 @@ static void CG_TransitionEntity(centity_t* cent) {
 
     if (!cent->interpolate) {
         CG_ResetEntity(cent);
+    }
+
+    if (cent->shotLead) {
+        if (cent->currentState.eType == ET_MISSILE) {
+            cent->currentState.pos.trTime -= cent->shotLead;
+        } else {
+            cent->shotLead = 0;
+        }
     }
 
     cent->interpolate = qfalse;
