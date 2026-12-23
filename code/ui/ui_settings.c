@@ -341,7 +341,9 @@ static void ST_ApplyCrosshairPreset(int index) {
 
 static void ST_Set(int i, const char* value) {
     trap_Cvar_Set(stCvars[i].cvar, value);
-    Q_strncpyz(st.values[i], value, sizeof(st.values[i]));
+    if (value != st.values[i]) {
+        Q_strncpyz(st.values[i], value, sizeof(st.values[i]));
+    }
     if (stCvars[i].cvar && !Q_stricmp(stCvars[i].cvar, "cg_crosshairpreset")) {
         ST_ApplyCrosshairPreset(atoi(value));
     }
