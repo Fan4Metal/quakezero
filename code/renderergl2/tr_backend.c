@@ -607,10 +607,21 @@ const void* RB_SetColor(const void* data) {
     return (const void*)(cmd + 1);
 }
 
+static void RB_Begin2DSurface(shader_t* shader) {
+    if (tess.numIndexes) {
+        if (shader == tess.shader) {
+            return;
+        }
+        RB_EndSurface();
+    }
+
+    backEnd.currentEntity = &backEnd.entity2D;
+    RB_BeginSurface(shader, 0, 0);
+}
+
 static const void* RB_DrawTriangles2D(const void* data) {
     const drawTris2DCommand_t* cmd;
     const polyVert_t* v;
-    shader_t* shader;
     int i, k, n;
 
     cmd = (const drawTris2DCommand_t*)data;
@@ -621,14 +632,7 @@ static const void* RB_DrawTriangles2D(const void* data) {
 
     RB_SetGL2D();
 
-    shader = cmd->shader;
-    if (shader != tess.shader) {
-        if (tess.numIndexes) {
-            RB_EndSurface();
-        }
-        backEnd.currentEntity = &backEnd.entity2D;
-        RB_BeginSurface(shader, 0, 0);
-    }
+    RB_Begin2DSurface(cmd->shader);
 
     for (i = 0; i + 3 <= cmd->numVerts; i += 3) {
         RB_CHECKOVERFLOW(3, 3);
@@ -654,7 +658,6 @@ static const void* RB_DrawTriangles2D(const void* data) {
 
 const void* RB_StretchPic(const void* data) {
     const stretchPicCommand_t* cmd;
-    shader_t* shader;
     int numVerts, numIndexes;
 
     cmd = (const stretchPicCommand_t*)data;
@@ -664,14 +667,7 @@ const void* RB_StretchPic(const void* data) {
 
     RB_SetGL2D();
 
-    shader = cmd->shader;
-    if (shader != tess.shader) {
-        if (tess.numIndexes) {
-            RB_EndSurface();
-        }
-        backEnd.currentEntity = &backEnd.entity2D;
-        RB_BeginSurface(shader, 0, 0);
-    }
+    RB_Begin2DSurface(cmd->shader);
 
     RB_CHECKOVERFLOW(4, 6);
     numVerts = tess.numVertexes;
