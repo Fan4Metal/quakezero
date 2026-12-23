@@ -462,6 +462,12 @@ static void GLimp_PlaceWindow(qboolean center) {
     }
 }
 
+#ifdef __APPLE__
+#define GLIMP_RETINA_MODES true
+#else
+#define GLIMP_RETINA_MODES false
+#endif
+
 static qboolean GLimp_ApplyFullscreen(int fullscreen) {
     if (fullscreen == 1) {
         SDL_DisplayMode mode;
@@ -471,7 +477,8 @@ static qboolean GLimp_ApplyFullscreen(int fullscreen) {
             display = SDL_GetPrimaryDisplay();
 
         if (!SDL_GetClosestFullscreenDisplayMode(display, glConfig.vidWidth, glConfig.vidHeight,
-                                                 (float)ri.Cvar_VariableIntegerValue("r_displayRefresh"), false, &mode)) {
+                                                 (float)ri.Cvar_VariableIntegerValue("r_displayRefresh"), GLIMP_RETINA_MODES,
+                                                 &mode)) {
             ri.Printf(PRINT_DEVELOPER, "SDL_GetClosestFullscreenDisplayMode failed: %s\n", SDL_GetError());
             return qfalse;
         }
