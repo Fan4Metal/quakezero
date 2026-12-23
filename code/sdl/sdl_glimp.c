@@ -1111,6 +1111,11 @@ static qboolean GLimp_StartDriverAndSetMode(int mode, int fullscreen, qboolean n
 #endif
 
     err = GLimp_SetMode(mode, fullscreen, noborder, gl3Core);
+    if (err == RSERR_INVALID_MODE && r_stereoEnabled->integer) {
+        ri.Printf(PRINT_ALL, "...WARNING: no stereo window available, setting r_stereoEnabled to 0\n");
+        ri.Cvar_Set("r_stereoEnabled", "0");
+        err = GLimp_SetMode(mode, fullscreen, noborder, gl3Core);
+    }
 
     switch (err) {
         case RSERR_INVALID_FULLSCREEN:
